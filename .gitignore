@@ -1,0 +1,45 @@
+# ===== 教学材料：不收录进仓库 =====
+# 课程 PPT / 讲义 / 试卷 / 教材电子版
+*.ppt
+*.pptx
+*.key
+*试卷*
+*讲义*
+*教材*
+*.epub
+
+# ===== 隐私：含个人信息的文件 =====
+*学号*
+*成绩单*
+
+# ===== 系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ===== Java / Node / 构建产物 =====
+target/
+build/
+dist/
+node_modules/
+*.class
+*.jar
+
+# ===== 大体积文件 / 安装包 =====
+*.iso
+*.exe
+*.msi
+*.zip
+*.7z
+*.mp4
+*.psd
