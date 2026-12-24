@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E3-2 浮动和页面布局</title>
+    <style>
+        body {
+            font-family: 宋体;
+        }
+        .header {
+            background-color: green;
+            color: black;
+            height: 40px;
+        }
+        .footer {
+            background: brown;
+            color: black;
+            height: 50px;
+        }
+        .top-right {
+            float: right;
+            width: 272px;
+            height: 30px;
+            background-color: red;
+        }
+        .top-left {
+            float: left;
+            width: calc(100% - 272px);
+            height: 30px;
+            background-color: blue;
+        }
+        .main-right {
+            float: right;
+            width: 272px;
+            border: 2px solid red;
+            box-sizing: border-box;
+            padding: 10px;
+            height: 300px;
+        }
+        .main-left {
+            float: left;
+            width: calc(100% - 272px);
+            border: 2px solid blue;
+            box-sizing: border-box;
+            padding: 10px;
+            height: 300px;
+        }
+        .clearfix::after {
+            content: "";
+            display: block;
+            clear: both;
+        }
+        .main-text {
+            line-height: 17;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">颜色：green</div>
+    <div class="top clearfix">
+        <div class="top-left"></div>
+        <div class="top-right"></div>
+    </div>
+    <div class="main clearfix">
+        <div class="main-left">
+            <div class="main-text">左框宽度自适应屏幕宽度, 边框颜色：</div>
+        </div>
+        <div class="main-right">
+            <div class="main-text">右框宽度272px, 边框颜色：red;</div>
+        </div>
+    </div>
+    <div class="footer">颜色：brown</div>
+</body>
+</html>

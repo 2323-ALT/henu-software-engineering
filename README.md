@@ -23,6 +23,22 @@
 
 目录命名建议：`<课程简称>-<主题>`，例如 `notes/data-structure-ch06-trees`、`labs/python-lab07-file-io`。
 
+## 现有内容
+
+| 路径 | 内容 | 规模 |
+| --- | --- | --- |
+| `labs/data-structure/` | 数据结构实验源码（集合运算、顺序表、链表、链队列、稀疏矩阵、哈夫曼树） | 6 份 C 程序 |
+| `labs/java-basics/` | Java 课程实验 1~9 源码 | 9 个实验目录 |
+| `labs/web-basics/` | Web 前端实验：简历页、HTML/CSS、JavaScript、DOM 事件 | 4 个实验目录 |
+| `assignments/python-dev/` | Python 课程实验 4（函数与装饰器）、实验 7（文件 IO）、实验 10（爬虫） | 4 个作业目录 |
+| `notes/python-course/` | 自编 Python 入门讲义 14 课（HTML） | 18 个文件 |
+| `notes/java/` | Java 知识点梳理与实验小结 | 2 篇 |
+| `projects/music-player-web/` | 纯前端网页音乐播放器 | 3 个源文件 |
+| `projects/trae-using/` | 单页应用原型与规格文档 | 2 个文件 |
+| `resources/dev-env.md` | 本机 Python / Java / C++ 工具链配置记录 | 1 篇 |
+
+各子目录内均有 `README.md` 说明用法与编译方式。
+
 ## 内容规范
 
 - **只收录本人原创内容**：笔记、代码、报告均为自己整理或自己编写。
@@ -36,6 +52,7 @@
 | 日期 | 内容 |
 | --- | --- |
 | 2026-12-24 | 初始化仓库，建立 `notes/`、`assignments/`、`projects/`、`labs/`、`resources/` 目录结构与说明文档 |
+| 2026-12-24 | 第一批内容入库：数据结构 6 份实验源码、Java 实验 1~9 源码、Web 实验 4 组源码、Python 实验 4/7/10 与爬虫练习、Python 入门讲义 14 课、Java 笔记 2 篇、两个前端项目、环境配置记录；文件名与代码中的学号姓名已统一剔除 |
 
 ## 许可
 

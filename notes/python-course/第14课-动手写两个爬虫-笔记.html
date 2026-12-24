@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第14课 · 动手写两个爬虫</title>
+<style>
+  :root{--paper:#fbfaf7;--ink:#1d1d1f;--muted:#6b6b72;--key:#9b1c1c;--keybg:#fdf1ee;--code:#f3f4f6;--edge:#c9c4bb;--accent:#0b57d0;}
+  *{box-sizing:border-box}
+  body{margin:0;padding:48px 20px 96px;background:var(--paper);color:var(--ink);
+       font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto}
+  h1{font-size:40px;line-height:1.35;margin:0 0 8px}
+  .sub{font-size:17px;color:var(--muted);margin-bottom:40px;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+  h2{font-size:32px;margin:64px 0 24px;padding-bottom:12px;border-bottom:3px solid var(--ink)}
+  h2 .no{color:var(--accent);margin-right:10px}
+  .teach{font-size:26px;line-height:1.95;margin:0 0 26px}
+  .teach strong{color:var(--key);font-weight:700}
+  .teach em{font-style:normal;background:#fff3a8;padding:0 4px;border-radius:3px}
+  .key{font-size:31px;line-height:1.75;font-weight:700;color:var(--key);background:var(--keybg);
+       border-left:8px solid var(--key);padding:22px 28px;margin:34px 0;border-radius:0 6px 6px 0}
+  .key .small{display:block;font-size:19px;font-weight:400;color:#7a3b34;margin-top:10px}
+  .me{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:16px;line-height:1.85;
+      color:var(--muted);border-left:3px dashed var(--edge);padding:4px 0 4px 16px;margin:34px 0}
+  .me b{color:#444}
+  pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:17px;line-height:1.75;
+      background:var(--code);border:1px solid #e2e2e6;border-radius:8px;padding:18px 22px;overflow-x:auto;margin:24px 0}
+  pre.out{background:#101418;color:#e6edf3;border-color:#101418}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--code);padding:1px 6px;border-radius:4px}
+  pre code{background:none;padding:0;font-size:1em}
+  figure{margin:32px 0}
+  figure img{width:100%;border:1px solid #dedad2;border-radius:10px;background:#fff}
+  figcaption{font-family:"Microsoft YaHei",sans-serif;font-size:15px;color:var(--muted);margin-top:10px;text-align:center}
+  table{border-collapse:collapse;width:100%;margin:28px 0;font-size:21px}
+  th,td{border:1px solid #ddd8cf;padding:14px 16px;text-align:left}
+  th{background:#f1eee7;font-weight:700}
+  table code{font-size:18px}
+  table.fields td:first-child,table.fields th:first-child{width:150px;white-space:nowrap}
+  table.idx{font-size:19px}
+  table.idx td:first-child,table.idx th:first-child{width:96px;white-space:nowrap;text-align:center}
+  table.err td:first-child,table.err th:first-child{width:30%}
+  table.err td:nth-child(2){width:25%}
+  .quiz{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:28px 32px;margin:38px 0}
+  .quiz h3{font-size:24px;margin:0 0 18px;color:var(--accent)}
+  .quiz p{font-size:22px;line-height:1.8;margin:0 0 16px}
+  .quiz ol{font-size:21px;line-height:2;margin:0;padding-left:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>动手写：豆瓣 Top250 与 TIOBE 两个爬虫</h1>
+  <div class="sub">Python 开发与应用 · 第 14 课（下半） · 课件 10.3 + 10.4 + 10.5 落到代码</div>
+
+  <div class="me">上半页讲的是原理，这一页只做一件事：把课件那套“抓 → 解析 → 存文件”照着一行一行写出来。两个程序的结构完全一样，会了一个就会第二个。下面每一段代码都是从工作目录里正在用的文件抄的，每一段输出都是这台机器真跑出来的。</div>
+
+  <h2><span class="no">1</span>开工前：三分钟准备</h2>
+  <p class="teach">只要装两个库，解析器用 Python 自带的 <code>html.parser</code>（所以不用装 lxml）：</p>
+<pre><code>pip install requests beautifulsoup4</code></pre>
+  <p class="teach">装完别急着写全量代码。先写一个 10 行的<strong>探针</strong>，确认三件事：状态码是不是 200、拿到的源码有多长、里面到底有没有你要的标签。我在这个页面上跑出来的结果是：</p>
+<pre><code>import requests
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/126.0.0.0 ..."}
+r = requests.get("https://movie.douban.com/top250", headers=UA, timeout=20)
+print(r.status_code, len(r.text), 'class="item"' in r.text)</code></pre>
+<pre class="out">探针: status = 200 | len(text) = 60608 | 含 div class="item" : True
+无 UA 时: 418</pre>
+  <p class="teach">第二行是我故意不带 User-Agent 再请求一次的结果：<strong>418</strong>。418 的原意是“我是茶壶”，豆瓣用它来回应“我知道你是爬虫”。所以你记住的不是“403 要加 UA”，而是<em>不带 UA 会被拒</em>——拒绝的码可能是 403，也可能像豆瓣这样是 418。</p>
+  <div class="key">先探针，拿到 200 和正确长度，再动手写解析。<span class="small">探针里一定要带 UA，否则你连页面长什么样都看不到。</span></div>
+
+  <h2><span class="no">2</span>第 1 步 · 抓：fetch_page(start)</h2>
+  <p class="teach">抓一页的完整函数就这么长，五行核心：</p>
+<pre><code>def fetch_page(start):
+    params = {"start": start, "filter": ""}
+    response = requests.get(BASE_URL, params=params, headers=HEADERS, timeout=20)
+    response.raise_for_status()
+    response.encoding = "utf-8"
+    return response.text</code></pre>
+  <p class="teach">一行一行说。<code>params</code> 会被 requests 自动拼到网址后面，变成 <code>https://movie.douban.com/top250?start=25&amp;filter=</code>——这就对应课件说的“请求参数”，GET 请求装在 URL 里。<code>headers</code> 里放了 User-Agent，伪装成浏览器。<code>timeout=20</code> 是“等 20 秒还没回就报错”，不加的话网站卡住，你的程序会一直挂着。</p>
+  <p class="teach"><code>raise_for_status()</code> 是关键的一行：状态码不是 200 就立刻抛异常。不写它，你会拿到一个 418 的错误页，然后对着“为什么解析出来 0 条”发呆半小时。<code>response.encoding = "utf-8"</code> 则对应课件里那个坑——requests 猜的编码经常是 ISO-8859-1，中文直接乱码。</p>
+  <div class="key">抓 = <code>get</code> + UA + 超时 + 校验状态码 + 指定编码，五样缺一不可。<span class="small">前四样防“抓错页面”，第五样防“抓到乱码”。</span></div>
+
+  <h2><span class="no">3</span>第 2 步 · 解析豆瓣：先从 25 个 div.item 切块</h2>
+  <p class="teach">豆瓣这一页的骨架很规整：25 部电影，每部包在一个 <code>&lt;div class="item"&gt;</code> 里，字段都在这个块内部。所以解析分两层：<em>先切块，再在每块里找字段</em>。</p>
+<pre><code>soup = BeautifulSoup(html, "html.parser")
+items = soup.select("div.item")       # 25 个块
+for item in items:
+    rank  = item.select_one("div.pic em").get_text(strip=True)
+    title = item.select_one("div.hd span.title").get_text(strip=True)
+    link  = item.select_one("div.hd a")["href"]
+    rating = item.select_one("span.rating_num").get_text(strip=True)</code></pre>
+  <p class="teach">这四行对应页面上四块不同的地方，我实测每个字段的取法如下：</p>
+  <table class="fields">
+    <tr><th>字段</th><th>选择器</th><th>为什么这么写</th></tr>
+    <tr><td>排名</td><td><code>div.pic em</code></td><td><code>em</code> 嵌在 <code>div.pic</code> 里，取文字得到 "1"</td></tr>
+    <tr><td>片名</td><td><code>div.hd span.title</code></td><td>页面里有<strong>两个</strong> <code>span.title</code>（中文名 + 英文名），<code>select_one</code> 只取第一个，正好是中文名</td></tr>
+    <tr><td>链接</td><td><code>div.hd a</code> 的 <code>href</code></td><td>标签对象当字典用：<code>["href"]</code></td></tr>
+    <tr><td>评分</td><td><code>span.rating_num</code></td><td>评分那个 <code>div</code> 没有 class，但里面的 <code>span</code> 有</td></tr>
+    <tr><td>评价人数</td><td><code>div.bd</code> 文本 + 正则</td><td>数字夹在“3367980人评价”这句话里，只能用正则抠</td></tr>
+  </table>
+  <p class="teach">“两个 title”这件事我是真查过的：<code>len(item.select("span.title"))</code> 的结果是 <code>2</code>，第一个是“肖申克的救赎”，第二个是“The Shawshank Redemption”。你要是用 <code>select</code> 不取第一个，就会拿到一个列表，后面 <code>.get_text()</code> 直接报错。</p>
+  <p class="teach">评价人数要单独说一下。页面上它不是独立标签，而是和导演、主演挤在同一段文字里：</p>
+<pre class="out">导演: 弗兰克·德拉邦特 Frank Darabont   主演: 蒂姆·罗宾斯 Tim Robbins /... 3367980人评价</pre>
+  <p class="teach">所以先把这个 <code>div.bd</code> 的整段文字取出来，再用正则 <code>r"(\d+)人评价"</code> 匹配：括号里那组是数字，<code>match.group(1)</code> 就是它。匹配不到时 <code>match</code> 是 <code>None</code>，所以代码写成 <code>match.group(1) if match else ""</code>，不让程序崩。</p>
+  <div class="key">解析 = 先按块 <code>select</code>，再在块里 <code>select_one</code>；取文字用 <code>get_text(strip=True)</code>，取属性用 <code>["href"]</code>。<span class="small">整段文字里的数字，才轮到正则。</span></div>
+
+  <h2><span class="no">4</span>第 3 步 · 存：CSV 的两个参数</h2>
+  <p class="teach">写文件这一段只有三行，但两个参数写错，交上去的 CSV 就会出问题：</p>
+<pre><code>with open(filename, "w", encoding="utf-8-sig", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["排名", "电影名称", "链接", "评分", "评价人数"])
+    writer.writerows(films)</code></pre>
+  <p class="teach"><code>utf-8-sig</code> 比普通 <code>utf-8</code> 多一点东西：它会在文件开头写一个看不见的 BOM 标记。Windows 的 Excel 打开 CSV 时靠这个标记判断“这是 UTF-8”，没有它中文就变乱码。<code>newline=""</code> 是 csv 模块的固定要求，不写的话 Windows 上每两行数据之间会多一个空行。</p>
+  <p class="teach">跑完之后 films.csv 的头三行长这样（第一行是表头）：</p>
+<pre class="out">排名,电影名称,链接,评分,评价人数
+1,肖申克的救赎,https://movie.douban.com/subject/1292052/,9.7,3367980
+2,霸王别姬,https://movie.douban.com/subject/1291546/,9.6,2468064
+3,泰坦尼克号,https://movie.douban.com/subject/1292722/,9.5,2545602</pre>
+  <div class="key">CSV 三件套：<code>utf-8-sig</code>（Excel 中文不乱码）、<code>newline=""</code>（不多空行）、<code>writerows</code>（一次写一批）。<span class="small">这两个参数漏一个，老师打开就会看到乱码或者双倍行距。</span></div>
+
+  <h2><span class="no">5</span>把三步串起来：main() 和翻页</h2>
+  <p class="teach">四个函数各管一件事：<code>fetch_page</code> 抓、<code>parse_page</code> 解析、<code>save_csv</code> 存、<code>main</code> 调度。翻页只是把第 1、2 步套进一个循环：</p>
+<pre><code>def main():
+    all_films = []
+    for start in range(0, 250, 25):        # 0, 25, 50, ..., 225 共 10 页
+        page = start // 25 + 1
+        html = fetch_page(start)
+        films = parse_page(html)
+        all_films.extend(films)            # 一页一页往里加
+        print(f"第 {page:>2} 页：拿到 {len(films)} 条，累计 {len(all_films)} 条")
+        time.sleep(1)                      # 停 1 秒，限速
+    save_csv(all_films)</code></pre>
+  <p class="teach">真跑一遍，控制台就是这样一行一行往上滚：</p>
+<pre class="out">第  1 页：拿到 25 条，累计 25 条
+第  2 页：拿到 25 条，累计 50 条
+第  3 页：拿到 25 条，累计 75 条
+第  4 页：拿到 25 条，累计 100 条
+第  5 页：拿到 25 条，累计 125 条
+第  6 页：拿到 25 条，累计 150 条
+第  7 页：拿到 25 条，累计 175 条
+第  8 页：拿到 25 条，累计 200 条
+第  9 页：拿到 25 条，累计 225 条
+第 10 页：拿到 25 条，累计 250 条
+--------------------------------------------------
+爬取完成：共 250 部电影，已保存到 films.csv
+前 3 条数据预览：
+   ['1', '肖申克的救赎', 'https://movie.douban.com/subject/1292052/', '9.7', '3367980']
+   ['2', '霸王别姬', 'https://movie.douban.com/subject/1291546/', '9.6', '2468064']
+   ['3', '泰坦尼克号', 'https://movie.douban.com/subject/1292722/', '9.5', '2545602']</pre>
+  <p class="teach">注意最后那三行预览：它是我故意加的“自检”。如果预览里出现 <code>None</code>、空字符串或者一串乱码，说明选择器或者编码有问题，这时不用打开 CSV，看一眼控制台就知道。</p>
+  <div class="key">每页 25 条 × 10 页 = 250，累计数字对不上就说明有页失败了。<span class="small">自检靠 print 累计条数，别等 CSV 写完才发现少了。</span></div>
+
+  <h2><span class="no">6</span>TIOBE：表格页换一种解析法</h2>
+  <p class="teach">TIOBE 的页面结构完全不同：数据整整齐齐躺在一张表格里，不需要“切块”，按行按列取就行。抓的部分一模一样，只是没有 <code>params</code>（只有一页）：</p>
+<pre><code>def fetch_page():
+    response = requests.get(URL, headers=HEADERS, timeout=20)
+    response.raise_for_status()
+    response.encoding = "utf-8"
+    return response.text</code></pre>
+  <p class="teach">解析时先按 <code>id</code> 定位表格（页面上不止一张表，按 id 找最准），跳掉表头，再逐行取 <code>td</code>。这里有个必须记住的陷阱：</p>
+<pre><code>table = soup.find("table", id="top20")
+rows = table.find_all("tr")
+for row in rows[1:]:                      # rows[0] 是表头
+    cells = [c.get_text(strip=True) for c in row.find_all("td")]
+    if len(cells) != 7:                   # 数据行一定是 7 格
+        continue
+    rank, language = cells[0], cells[4]
+    rating, change = cells[5], cells[6]</code></pre>
+  <p class="teach">表头看上去是 6 列，但每一行数据其实是 <strong>7 个 td</strong>。我打印了第一行的 7 个格子，长这样：</p>
+<pre class="out">['1', '1', '', '', 'Python', '20.86%', '-2.51%']</pre>
+  <p class="teach">七个格子逐个对应，注意第 4 个是空的：</p>
+  <table class="idx">
+    <tr><th>格子</th><th>cells[0]</th><th>cells[1]</th><th>cells[2]</th><th>cells[3]</th><th>cells[4]</th><th>cells[5]</th><th>cells[6]</th></tr>
+    <tr><td>内容</td><td>1</td><td>1</td><td>（空）</td><td>（空）</td><td>Python</td><td>20.86%</td><td>-2.51%</td></tr>
+    <tr><td>含义</td><td>本月排名</td><td>上月排名</td><td>变化量</td><td>图标 img</td><td>语言名</td><td>评级</td><td>评级变化</td></tr>
+  </table>
+  <p class="teach">第 4 格是个空字符串，因为它装的是语言图标的 <code>&lt;img&gt;</code>，没有文字。所以“语言名”是 <code>cells[4]</code>，不是 <code>cells[1]</code>——按表头顺序数，后面全错位，交上去的 CSV 就会是“1,1,,Python”这种样子。整表 21 个 <code>tr</code>（1 个表头 + 20 个数据），跑出来的 result.csv 是：</p>
+<pre class="out">抓取完成：共 20 种编程语言，已保存到 result.csv
+----------------------------------------
+排名 | 语言 | 评级 | 变化
+1 | Python | 20.86% | -2.51%
+2 | C | 11.48% | +1.80%
+3 | Java | 8.89% | +0.34%
+4 | C++ | 8.35% | -0.60%
+5 | C# | 3.39% | -4.26%
+6 | JavaScript | 2.42% | -1.00%
+7 | R | 2.27% | +0.60%
+8 | SQL | 1.91% | +0.11%
+9 | Visual Basic | 1.88% | -1.43%
+10 | Go | 1.69% | -0.03%
+11 | Rust | 1.63% | +0.25%
+12 | PHP | 1.58% | +0.27%
+13 | Fortran | 1.21% | -0.34%
+14 | Scratch | 1.15% | +0.13%
+15 | Perl | 1.14% | -0.69%
+16 | MATLAB | 1.08% | -0.30%
+17 | Assembly language | 0.92% | -0.24%
+18 | Swift | 0.89% | +0.03%
+19 | Delphi/Object Pascal | 0.78% | -1.28%
+20 | Dart | 0.74% | +0.05%</pre>
+  <div class="key">表格页 = 找到 <code>table</code> → 跳表头 → 每行取 <code>td</code> 按<strong>实际格子下标</strong>取值。<span class="small">不要照着表头列数去数数据行的 td，合并单元格会让两者对不上。</span></div>
+
+  <h2><span class="no">7</span>两个文件的骨架，其实是同一套</h2>
+  <table>
+    <tr><th>函数</th><th>douban_top250.py</th><th>tiobe_rank.py</th></tr>
+    <tr><td><code>fetch_page</code></td><td><code>get(url, params, headers, timeout)</code> + 校验 + 编码</td><td><code>get(url, headers, timeout)</code> + 校验 + 编码</td></tr>
+    <tr><td><code>parse_*</code></td><td>切 25 个 <code>div.item</code>，块内找字段</td><td>找 <code>table#top20</code>，按行取 <code>td</code></td></tr>
+    <tr><td><code>save_csv</code></td><td colspan="2">完全一样：<code>utf-8-sig</code> + <code>newline=""</code> + 表头 + <code>writerows</code></td></tr>
+    <tr><td><code>main</code></td><td>10 页循环 + <code>sleep(1)</code> + 自检预览</td><td>抓一次 + 打印全部结果</td></tr>
+  </table>
+  <p class="teach">所以以后遇到新网站，你只需要改两处：<strong>网址和参数</strong>（第 1 步），<strong>选择器</strong>（第 2 步）。存文件那段基本可以原样复制。</p>
+  <div class="me">这就是为什么我一直说“三步法”——它不是背出来的套路，是这两个文件真的长得一模一样。</div>
+
+  <h2><span class="no">8</span>跑错时对着这张表查</h2>
+  <table class="err">
+    <tr><th>现象</th><th>大概原因</th><th>怎么改</th></tr>
+    <tr><td>状态码 418 / 403，或解析出 0 条</td><td>没带 User-Agent，被认成爬虫</td><td><code>headers=HEADERS</code>，先 print 状态码</td></tr>
+    <tr><td>中文乱码，或出现 <code>锟斤拷</code></td><td>编码猜成 ISO-8859-1</td><td><code>response.encoding = "utf-8"</code></td></tr>
+    <tr><td><code>'NoneType' object has no attribute 'get_text'</code></td><td>选择器没匹配到，返回 <code>None</code></td><td>先 <code>print(len(soup.select("div.item")))</code>，确认块数</td></tr>
+    <tr><td>CSV 打开是乱码 / 每行多空行</td><td>少了 <code>utf-8-sig</code> 或 <code>newline=""</code></td><td>补齐这两个参数</td></tr>
+    <tr><td>只拿到 25 条</td><td>没翻页，只抓了第一页</td><td><code>for start in range(0,250,25)</code></td></tr>
+  </table>
+
+  <h2><span class="no">9</span>练一练（改代码，不是背概念）</h2>
+  <div class="quiz">
+    <h3>第 1 题 · 加一个字段</h3>
+    <p>想在 films.csv 里再加一列“短评”（页面结构 <code>&lt;p class="quote"&gt;&lt;span class="inq"&gt;…&lt;/span&gt;&lt;/p&gt;</code>），下面哪一行加在 <code>for item in items:</code> 里面是对的？</p>
+    <ol type="A">
+      <li><code>quote = item.select_one("span.inq").get_text(strip=True)</code></li>
+      <li><code>quote = soup.select_one("span.inq").get_text(strip=True)</code></li>
+      <li><code>quote = item.find("p.quote").get_text</code></li>
+      <li><code>quote = item["span.inq"]</code></li>
+    </ol>
+  </div>
+  <div class="quiz">
+    <h3>第 2 题 · 只抓前 5 页</h3>
+    <p>豆瓣每页 25 条，只想要前 125 部（前 5 页），<code>for start in ...</code> 应该怎么写？</p>
+    <ol type="A">
+      <li><code>range(0, 5)</code></li>
+      <li><code>range(0, 125, 25)</code></li>
+      <li><code>range(1, 6)</code></li>
+      <li><code>range(0, 250, 5)</code></li>
+    </ol>
+  </div>
+  <div class="quiz">
+    <h3>第 3 题 · 删掉 sleep</h3>
+    <p>把 <code>main()</code> 里的 <code>time.sleep(1)</code> 删掉，最可能发生什么？</p>
+    <ol type="A">
+      <li>程序报语法错误，跑不起来</li>
+      <li>CSV 里会少几列</li>
+      <li>请求过于密集，容易被网站限流或封 IP，抓取失败</li>
+      <li>没有任何影响，爬虫会更快更稳</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

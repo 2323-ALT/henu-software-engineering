@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>02 查询水果价格</title>
+</head>
+<body>
+    <script>
+        var fruits = {
+            苹果: 3.8,
+            橙子: 4.5,
+            香蕉: 2.0,
+            西瓜: 1.5,
+            葡萄: 8.0
+        };
+        var userInput = prompt('请输入您想查询的水果名称：');
+        if (fruits[userInput] !== undefined) {
+            alert(userInput + ' 的价格是：' + fruits[userInput] + ' 元/斤');
+        } else {
+            alert('没有此水果');
+        }
+    </script>
+</body>
+</html>

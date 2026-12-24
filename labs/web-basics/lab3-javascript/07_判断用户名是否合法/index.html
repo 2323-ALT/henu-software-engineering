@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>07 判断用户名是否合法</title>
+</head>
+<body>
+    <script>
+        function checkUsername(username) {
+            if (username.length < 3 || username.length > 10) {
+                return '用户名长度必须在3~10个字符之间！';
+            }
+            if (username.toLowerCase().indexOf('admin') !== -1) {
+                return '用户名不能包含敏感词 admin！';
+            }
+            return '用户名合法，注册成功！';
+        }
+        var name1 = prompt('请输入用户名：');
+        alert(checkUsername(name1));
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E1-6 伪类选择器</title>
+    <style>
+        input[type="text"]:hover,
+        input[type="password"]:hover{
+            background-color: red;
+        }
+        tbody tr:nth-child(odd):hover{
+            color:red;
+        }
+        tbody tr:nth-child(even):hover{
+            color:blue
+        }
+    </style>
+</head>
+<body>
+    <form>
+        姓名：
+        <input type="text" placeholder="请输入姓名">
+        <br>
+        <br>
+        密码：
+        <input type="password" placeholder="请输入密码">
+    </form>
+    <br>
+    <br>
+    <br>
+    <br>
+    <table>
+        <tbody>
+            <tr>
+            <td>序号</td>
+            <td>学号</td>
+            <td>姓名</td>
+            <td>性别</td>
+            <td>期末成绩</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>102030</td>
+                <td>张六</td>
+                <td>男</td>
+                <td>87</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>102031</td>
+                <td>秦琳</td>
+                <td>男</td>
+                <td>86</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>102045</td>
+                <td>李辉</td>
+                <td>男</td>
+                <td>87</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>102046</td>
+                <td>李凯</td>
+                <td>男</td>
+                <td>64</td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>102020</td>
+                <td>陈锐</td>
+                <td>男</td>
+                <td>56</td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>102040</td>
+                <td>李菲菲</td>
+                <td>女</td>
+                <td>98</td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>102034</td>
+                <td>李娟</td>
+                <td>女</td>
+                <td>79</td>
+            </tr>
+            <tr>
+                <td>8</td>
+                <td>103030</td>
+                <td>张军辉</td>
+                <td>女</td>
+                <td>79</td>
+            </tr>
+            <tr>
+                <td>9</td>
+                <td>102130</td>
+                <td>王伟</td>
+                <td>女</td>
+                <td>86</td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>102230</td>
+                <td>黄燕</td>
+                <td>女</td>
+                <td>90</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

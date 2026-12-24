@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>06 倒计时</title>
+</head>
+<body>
+    <script>
+        function countDown(targetDate){
+            var now    = new Date();
+            var target = new Date(targetDate);
+            var diff   = target - now;
+            if (diff <= 0) {
+                console.log('活动已结束！');
+                return;
+            }
+            var days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+            var hours   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            console.log('距活动结束还剩：' + days + '天' + hours + '小时' + minutes + '分' + seconds + '秒');
+        }
+        countDown('2025-12-31 23:59:59');
+    </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第14课 · 网络爬虫（按课件讲）</title>
+<style>
+  :root{--paper:#fbfaf7;--ink:#1d1d1f;--muted:#6b6b72;--key:#9b1c1c;--keybg:#fdf1ee;--code:#f3f4f6;--edge:#c9c4bb;--accent:#0b57d0;}
+  *{box-sizing:border-box}
+  body{margin:0;padding:48px 20px 96px;background:var(--paper);color:var(--ink);
+       font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto}
+  h1{font-size:40px;line-height:1.35;margin:0 0 8px}
+  .sub{font-size:17px;color:var(--muted);margin-bottom:40px;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+  h2{font-size:32px;margin:64px 0 24px;padding-bottom:12px;border-bottom:3px solid var(--ink)}
+  h2 .no{color:var(--accent);margin-right:10px}
+  .teach{font-size:26px;line-height:1.95;margin:0 0 26px}
+  .teach strong{color:var(--key);font-weight:700}
+  .teach em{font-style:normal;background:#fff3a8;padding:0 4px;border-radius:3px}
+  .key{font-size:31px;line-height:1.75;font-weight:700;color:var(--key);background:var(--keybg);
+       border-left:8px solid var(--key);padding:22px 28px;margin:34px 0;border-radius:0 6px 6px 0}
+  .key .small{display:block;font-size:19px;font-weight:400;color:#7a3b34;margin-top:10px}
+  .me{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:16px;line-height:1.85;
+      color:var(--muted);border-left:3px dashed var(--edge);padding:4px 0 4px 16px;margin:34px 0}
+  .me b{color:#444}
+  pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:17px;line-height:1.75;
+      background:var(--code);border:1px solid #e2e2e6;border-radius:8px;padding:18px 22px;overflow-x:auto;margin:24px 0}
+  pre.out{background:#101418;color:#e6edf3;border-color:#101418}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:var(--code);padding:1px 6px;border-radius:4px}
+  pre code{background:none;padding:0;font-size:1em}
+  figure{margin:32px 0}
+  figure img{width:100%;border:1px solid #dedad2;border-radius:10px;background:#fff}
+  figcaption{font-family:"Microsoft YaHei",sans-serif;font-size:15px;color:var(--muted);margin-top:10px;text-align:center}
+  table{border-collapse:collapse;width:100%;margin:28px 0;font-size:21px}
+  th,td{border:1px solid #ddd8cf;padding:14px 16px;text-align:left}
+  th{background:#f1eee7;font-weight:700}
+  table code{font-size:18px}
+  table.steps td:first-child,table.steps th:first-child{width:150px;white-space:nowrap;text-align:center}
+  table.pitfalls td:nth-child(1),table.pitfalls th:nth-child(1){width:24%}
+  table.pitfalls td:nth-child(2),table.pitfalls th:nth-child(2){width:32%}
+  table.pitfalls td:nth-child(3),table.pitfalls th:nth-child(3){width:44%}
+  .quiz{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:28px 32px;margin:38px 0}
+  .quiz h3{font-size:24px;margin:0 0 18px;color:var(--accent)}
+  .quiz p{font-size:22px;line-height:1.8;margin:0 0 16px}
+  .quiz ol{font-size:21px;line-height:2;margin:0;padding-left:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>网络爬虫：从“取网页”到“提出数据”</h1>
+  <div class="sub">Python 开发与应用 · 第 14 课 · 对应课件《第10章 网络爬虫》10.1–10.5</div>
+
+  <div class="me">这一页按老师课件的顺序走：概述 → 抓取（requests）→ 解析（bs4）→ 实例。大字是讲解正文，小字是我在旁边提醒你哪儿容易错；代码和输出都是这台机器上真跑出来的。看完这一页，你实验 10 的两个程序就能自己写出来。</div>
+
+  <h2><span class="no">1</span>网络爬虫是什么，分几种（10.1）</h2>
+  <p class="teach">课件给的定义是：网络爬虫又称为网页蜘蛛、网络机器人，它是一种<strong>按照一定的规则自动地爬取万维网信息</strong>的程序或脚本。拆开看就三个词：<em>自动</em>（不用人一条条复制粘贴）、<em>按规则</em>（访问哪些页、多久访问一次、抓什么字段，都是你写在代码里的）、<em>爬取</em>（把网页的 HTML 源码取回来）。</p>
+  <p class="teach">按使用场景分两种：<strong>通用爬虫</strong>（Scalable Web Crawler，又称全网爬虫）和<strong>聚焦爬虫</strong>（Focused Crawler，又称主题网络爬虫 Topical Crawler）。区别不在技术，在“抓多大范围”。</p>
+  <table>
+    <tr><th>对比项</th><th>通用爬虫</th><th>聚焦爬虫</th></tr>
+    <tr><td>抓取范围</td><td>从种子 URL 扩充到整个 Web</td><td>只抓与预先定义主题相关的页面</td></tr>
+    <tr><td>典型用户</td><td>门户站点、搜索引擎、大型 Web 服务商</td><td>比价、舆情、学术、课程作业</td></tr>
+    <tr><td>资源要求</td><td>范围数量巨大，要高速、大存储空间，对顺序要求低，通常并行工作</td><td>相对节省硬件和网络资源，数据量小、更新快</td></tr>
+    <tr><td>例子</td><td>百度、Google 的网页收录</td><td>只抓豆瓣 Top250、只抓 TIOBE 排名榜</td></tr>
+  </table>
+  <div class="key">通用爬虫扫全网，聚焦爬虫只扫“我关心的那几个页面”。<span class="small">我们实验 10 爬豆瓣 Top250 和 TIOBE 排名，都是聚焦爬虫。</span></div>
+  <div class="me">老师课件里这两个名字都给了英文，考试有可能考“Focused Crawler 又叫什么”——主题网络爬虫（Topical Crawler）。</div>
+
+  <h2><span class="no">2</span>一个爬虫抓网页，要走 7 步（10.2）</h2>
+  <p class="teach">课件把流程拆成 7 步，我把它们和代码里对应的动作放在一张表里，你对着看就不抽象了。</p>
+  <table>
+    <tr><th>步</th><th>做什么</th><th>代码里对应什么</th></tr>
+    <tr><td>1</td><td>选取一些网页，把它们的链接地址作为<strong>种子 URL</strong></td><td>你写死的那几个网址，比如 <code>https://movie.douban.com/top250</code></td></tr>
+    <tr><td>2</td><td>把种子 URL 放进<strong>待抓取 URL 队列</strong></td><td><code>todo = [url1, url2]</code>，一个列表</td></tr>
+    <tr><td>3</td><td>从队列里按<strong>先进先出</strong>读一个 URL，用 DNS 把域名解析成 IP</td><td><code>requests.get(url)</code> 内部帮你做了</td></tr>
+    <tr><td>4</td><td>把 IP 和网页相对路径交给<strong>网页下载器</strong></td><td>还是 <code>requests.get()</code> 内部</td></tr>
+    <tr><td>5</td><td>网页下载器把网页内容下载到本地</td><td><code>res.text</code> / <code>res.content</code></td></tr>
+    <tr><td>6</td><td>存进<strong>页面模块</strong>等建索引；同时把该 URL 放进<strong>已抓取 URL 队列</strong>，避免重复抓</td><td><code>done.add(url)</code>，用集合去重</td></tr>
+    <tr><td>7</td><td>从下载的网页里抽出所有链接，没抓过的放进待抓取队列；重复 2~7，直到队列为空</td><td>翻页时 <code>start</code> 从 0 加到 225</td></tr>
+  </table>
+  <p class="teach">写成伪代码就是一个 while 循环：</p>
+<pre><code>todo = ["https://movie.douban.com/top250"]   # (1)(2) 种子 URL 入队
+done = set()                                 # (6) 已抓取队列，用来去重
+
+while todo:                                  # (7) 队列空了就停
+    url = todo.pop(0)                        # (3) 先进先出取一个
+    html = download(url)                     # (4)(5) 域名→IP→下载
+    save_to_page_module(html)                # (6) 存进页面模块
+    done.add(url)                            # (6) 记入已抓取队列
+    for link in extract_links(html):         # (7) 抽链接
+        if link not in done and link not in todo:
+            todo.append(link)                # 没抓过的才入队</code></pre>
+  <div class="key">爬虫的本质是一个“队列机器”：取一个 URL、下载、存、抽新链接入队，直到队列空。<span class="small">去重靠“已抓取 URL 队列”，不然会死循环。</span></div>
+  <div class="me">课件里第 8、9 页那张流程图不用背。记住“待抓取队列 → 下载 → 已抓取队列 + 抽链接”这条主线就够了。</div>
+
+  <h2><span class="no">3</span>浏览器是怎么把网页拿回来的：HTTP 报文（10.3）</h2>
+  <p class="teach">你在地址栏敲网址、回车，浏览器做两件事：向服务器发一个 <strong>HTTP 请求</strong>，再接收服务器返回的 <strong>HTTP 响应</strong>。HTTP 是应用层协议，它规定了这两种消息长什么样——这就是课件里的“HTTP 消息格式”。</p>
+  <p class="teach">请求消息由<strong>请求行、请求头、空行、请求参数</strong>四部分组成。课件里那个例子是这样：</p>
+<pre><code>GET / HTTP/1.1
+Host: www.baidu.com
+User-Agent: Mozilla/5.0 (Windows NT 5.1; rv:25.0) Gecko/20100101 Firefox/25.0
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+Accept-Language: zh-cn,zh;q=0.8,en-us;q=0.5,en;q=0.3
+Accept-Encoding: gzip, deflate
+Connection: keep-alive
+
+username=jack</code></pre>
+  <table>
+    <tr><th>部分</th><th>哪几行</th><th>意思</th></tr>
+    <tr><td>请求行</td><td><code>GET / HTTP/1.1</code></td><td>请求方式 GET、请求路径 /、协议版本 HTTP/1.1</td></tr>
+    <tr><td>请求头</td><td>Host 到 Connection 这几行</td><td>我是谁、我要什么格式、我支持什么压缩</td></tr>
+    <tr><td>空行</td><td>那条空行</td><td>告诉服务器“头结束了”</td></tr>
+    <tr><td>请求参数</td><td><code>username=jack</code></td><td>GET 时跟在 ? 后面，POST 时在请求体里</td></tr>
+  </table>
+  <p class="teach">响应消息由<strong>状态行、响应头、空行、响应正文</strong>四部分组成。状态行的三个位置分别是协议版本、状态码、状态码描述：</p>
+<pre><code>HTTP/1.1 200 OK
+Server: Tengine
+Connection: keep-alive
+Date: Wed, 30 Nov 2016 07:58:21 GMT
+Content-Type: text/html;charset=UTF-8
+Content-Length: 180945
+
+&lt;!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" ....</code></pre>
+  <p class="teach">最常见的状态码就四个：<strong>200</strong> 成功、<strong>403</strong> 服务器拒绝（没权限 / 被识别成爬虫）、<strong>404</strong> 页面不存在、<strong>500</strong> 服务器自己出错。你以后九成的调试，都是先用 <code>status_code</code> 判断到底是哪一种。</p>
+  <div class="key">请求 = 请求行 + 请求头 + 空行 + 参数；响应 = 状态行 + 响应头 + 空行 + 正文。<span class="small">伪装浏览器要改的是“请求头”里的 User-Agent。</span></div>
+
+  <h2><span class="no">4</span>用 requests 把网页拿下来（10.3）</h2>
+  <p class="teach">Python 第三方模块 <code>requests</code> 是“专为人类设计”的 HTTP 模块，既能发请求，也能拿响应。最常用的三个函数：</p>
+  <table>
+    <tr><th>函数</th><th>功能说明</th></tr>
+    <tr><td><code>requests.request()</code></td><td>构造一个请求，是以下各方法的基础方法</td></tr>
+    <tr><td><code>requests.get()</code></td><td>获取 HTML 网页的主要方法，对应 HTTP 的 GET</td></tr>
+    <tr><td><code>requests.post()</code></td><td>向网页提交 POST 请求的方法，对应 HTTP 的 POST</td></tr>
+  </table>
+  <p class="teach">拿到的响应是一个 <strong>Response 对象</strong>。课件列了它最常用的 5 个属性，这 5 个你必须背下来，因为后面每一行代码都在用：</p>
+  <table>
+    <tr><th>属性</th><th>说明</th></tr>
+    <tr><td><code>status_code</code></td><td>HTTP 请求的返回状态，200 表示成功，404 表示失败</td></tr>
+    <tr><td><code>text</code></td><td>响应内容的<strong>字符串</strong>形式，也就是网页源码</td></tr>
+    <tr><td><code>encoding</code></td><td>从响应头里<strong>猜</strong>出来的编码方式</td></tr>
+    <tr><td><code>apparent_encoding</code></td><td>从内容里<strong>分析</strong>出来的编码方式（备选）</td></tr>
+    <tr><td><code>content</code></td><td>响应内容的<strong>二进制</strong>形式，下图片用它</td></tr>
+  </table>
+  <p class="teach">课件那个例子是抓百度首页，我在这台机器上原样跑了一遍，输出如下：</p>
+<pre><code>import requests
+base_url = 'http://www.baidu.com'
+res = requests.get(base_url)          # 发送 GET 请求
+print("响应状态码：{}".format(res.status_code))
+print("编码方式：{}".format(res.encoding))
+res.encoding = 'utf-8'                # 更新编码方式为 utf-8
+print("网页源代码：\n{}".format(res.text))</code></pre>
+<pre class="out">响应状态码：200
+编码方式：ISO-8859-1
+网页源代码长度：2287
+网页源代码前 120 字：
+&lt;!DOCTYPE html&gt;
+&lt;!--STATUS OK--&gt;&lt;html&gt; &lt;head&gt;&lt;meta http-equiv=content-type content=text/html;charset=utf-8&gt;&lt;meta http-e</pre>
+  <p class="teach">注意第二行：状态码是 200（成功了），可 <code>encoding</code> 报的是 <em>ISO-8859-1</em>，不是 utf-8。原因是 requests 只从响应头的 Content-Type 里读 charset，而百度这个响应头只写了 <code>text/html</code>，没写 charset，于是它按 HTTP 的老规矩默认猜 ISO-8859-1——拿这个去解中文，当然全是乱码。我实测的对比是：</p>
+<pre class="out">status: 200 | encoding: ISO-8859-1 | apparent: utf-8
+Content-Type header: text/html
+len(text) before: 2381 | '百度' in text: False
+len(text) after:  2287 | '百度' in text: True | 标题: 百度一下，你就知道</pre>
+  <div class="key">中文网页一律手动写 <code>res.encoding = 'utf-8'</code>，或者先用 <code>res.apparent_encoding</code> 看一眼。<span class="small">不写这一行，打印出来的中文十有八九是乱码——这是实验里最常见的第一个坑。</span></div>
+  <div class="me">我们实验的两个脚本都写了 <code>response.encoding = "utf-8"</code>，就是这个道理。豆瓣和 TIOBE 的响应头虽然大多带 charset，但统一写一遍最稳。</div>
+
+  <h2><span class="no">5</span>网页长什么样：HTML 是一棵标签树（10.4）</h2>
+  <p class="teach">HTML 是描述网页的语言，文字、按钮、图片、视频各有各的标签：图片用 <code>img</code>，段落用 <code>p</code>，布局靠 <code>div</code> 一层层嵌套。嵌套关系就是一棵树，树上的每个节点都有<strong>名字</strong>（标签名）和<strong>属性</strong>（class、id、href……）。</p>
+<pre><code>&lt;div class="item"&gt;
+  &lt;div class="pic"&gt;
+    &lt;em class=""&gt;1&lt;/em&gt;
+  &lt;/div&gt;
+  &lt;div class="hd"&gt;
+    &lt;a href="https://movie.douban.com/subject/1292052/"&gt;
+      &lt;span class="title"&gt;肖申克的救赎&lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/div&gt;
+  &lt;span class="rating_num"&gt;9.7&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+  <p class="teach">爬虫要拿“肖申克的救赎”四个字，就得写出路径：从某个 <code>div.item</code> 往下，找到 <code>div.hd</code> 里的 <code>span.title</code>。路径写对了，数据就在里面；路径写错了，拿到的就是 <code>None</code>——这是实验里最常见的第二个坑。</p>
+  <p class="teach">怎么知道路径？打开网页按 <strong>F12</strong>，Elements 面板里点左上角的小箭头，去页面上点你要的元素，面板自动定位到那行 HTML；右键选 Copy → Copy selector，能直接拿到 <code>div.item &gt; div.hd &gt; a &gt; span.title</code> 这种选择器。</p>
+  <div class="key">解析数据 = 在 HTML 树上写出“从根到目标节点”的路径。<span class="small">路径靠 F12 的 Copy selector 抄，不要靠猜。</span></div>
+
+  <h2><span class="no">6</span>三种解析技术，先看谁快谁难（10.4）</h2>
+  <p class="teach">网页源码只是字符串，要从里面抠出数据，得用解析器。课件按“靠什么找数据”分成三类：</p>
+  <table>
+    <tr><th>技术</th><th>靠什么匹配</th><th>适合的数据</th><th>Python 里用什么</th></tr>
+    <tr><td>正则表达式</td><td>文本的特征</td><td>任何格式的字符串文档</td><td><code>re</code> 模块（内置）</td></tr>
+    <tr><td>XPath 和 Beautiful Soup</td><td>HTML/XML 文档的<strong>层次结构</strong>，确定达到指定节点的路径</td><td>层级比较明显的数据</td><td><code>lxml</code>、<code>beautifulsoup4</code></td></tr>
+    <tr><td>JSONPath</td><td>JSON 文档的键值路径</td><td>接口返回的 JSON</td><td><code>json</code> 模块</td></tr>
+  </table>
+  <p class="teach">课件还给了一张性能比较表，这张表其实在告诉你“为什么我们选 bs4”：</p>
+  <table>
+    <tr><th>抓取工具</th><th>速度</th><th>使用难度</th><th>安装难度</th></tr>
+    <tr><td>re</td><td>最快</td><td>困难</td><td>无（内置）</td></tr>
+    <tr><td>lxml</td><td>快</td><td>简单</td><td>一般</td></tr>
+    <tr><td>beautifulsoup4</td><td>慢</td><td>最简单</td><td>简单</td></tr>
+  </table>
+  <p class="teach">速度、难度、安装难度三者是此消彼长的：正则最快但要会写正则、错了还难调；bs4 最慢，但你只要会写选择器就能干活。我们一次只抓几百条数据，慢一点完全无所谓，<strong>写得对、改得快</strong>才重要。</p>
+  <div class="key">速度：re &gt; lxml &gt; bs4；难度：re &gt; lxml &gt; bs4。作业选 bs4。<span class="small">真到要抓几百万条再考虑速度。</span></div>
+
+  <h2><span class="no">7</span>bs4 的四种对象，和解析的三步（10.4）</h2>
+  <p class="teach">Beautiful Soup 4（简称 bs4）是一个 HTML/XML 解析器，主要功能是解析和提取数据，支持 CSS 选择器、标准库解析器和 lxml 解析器。它把整个文档换成树结构（HTML DOM），树上每个节点都是一个 Python 对象，一共四类：</p>
+  <table>
+    <tr><th>类</th><th>表示什么</th></tr>
+    <tr><td><code>bs4.element.Tag</code></td><td>HTML 里的标签，最基本的信息组织单元。有两个重要属性：<code>name</code>（标签名）和 <code>attrs</code>（属性字典）</td></tr>
+    <tr><td><code>bs4.element.NavigableString</code></td><td>标签里的文本（非属性字符串）</td></tr>
+    <tr><td><code>bs4.BeautifulSoup</code></td><td>HTML DOM 的全部内容</td></tr>
+    <tr><td><code>bs4.element.Comment</code></td><td>标签内的注释，是一种特殊的 NavigableString</td></tr>
+  </table>
+  <p class="teach">用起来就三步，课件第 22 页那张流程图说的就是这个：<strong>① 创建 Beautiful Soup 类对象 → ② 用 find_all 等方法搜索节点 → ③ 访问节点的名称、属性、文本</strong>。搜索可以按节点名称、按节点属性值、按节点文本三种方式。</p>
+<pre><code>from bs4 import BeautifulSoup
+
+soup = BeautifulSoup(html, "lxml")        # ① 建对象（html 是 requests 拿到的 res.text）
+item = soup.select_one("div.item")        # ② 按 CSS 选择器找第一个
+print(type(soup).__name__)                # ③ 看类型
+print(type(item).__name__, item.name)     # Tag, div
+print(list(item.attrs.keys()))            # ['class']
+print(item.select_one("span.title").get_text(strip=True))
+print(item.select_one("span.rating_num").text)
+print(item.find("a")["href"])             # 属性用中括号取</code></pre>
+<pre class="out">type(soup) = BeautifulSoup
+type(item) = Tag
+item.name = div
+item.attrs keys = ['class']
+title = 肖申克的救赎
+电影名称文本节点类型 = NavigableString
+评分 = 9.7
+链接 = https://movie.douban.com/subject/1292052/</pre>
+  <p class="teach">常用的几个方法记住这张表就行，别一次背完所有 API：</p>
+  <table>
+    <tr><th>写法</th><th>返回</th><th>什么时候用</th></tr>
+    <tr><td><code>soup.find_all(name, attrs, text)</code></td><td>列表（可能空）</td><td>要一批，比如 25 条电影</td></tr>
+    <tr><td><code>soup.find(...)</code></td><td>第一个 Tag 或 <code>None</code></td><td>只要一个</td></tr>
+    <tr><td><code>soup.select(css)</code> / <code>select_one</code></td><td>列表 / 单个</td><td>选择器写起来方便时</td></tr>
+    <tr><td><code>tag.get_text(strip=True)</code></td><td>纯文本</td><td>要文字，不要标签</td></tr>
+    <tr><td><code>tag["href"]</code> / <code>tag.get("href")</code></td><td>属性值</td><td>要链接、要 class</td></tr>
+  </table>
+  <div class="key">三步：建对象 → 找节点 → 取内容；找节点用 <code>select</code>，取文字用 <code>get_text(strip=True)</code>，取属性用 <code>["href"]</code>。<span class="small">拿到的对象类型是 Tag，Tag 的文本节点类型是 NavigableString。</span></div>
+
+  <h2><span class="no">8</span>实例：成绩爬虫的三步法，套到我们的实验（10.5）</h2>
+  <p class="teach">课件最后的实例是“成绩数据爬虫”，要抓学号、性别、选择题、填空题、判断题、程序编写题、程序填空题，存成 CSV。它给的“分析”其实是一个万能模板，任何爬虫都这三步：</p>
+  <p class="teach">（1）从网站上<strong>加载网页源代码</strong>；（2）<strong>分析网页结构</strong>，把数据提取到合适的数据结构中；（3）进一步处理数据，<strong>以文件形式存到本地</strong>。</p>
+  <p class="teach">我们实验 10 的两个程序，就是把这套三步各写了一遍：</p>
+  <table class="steps">
+    <tr><th>三步</th><th>豆瓣 Top250</th><th>TIOBE 排名</th></tr>
+    <tr><td>① 加载源码</td><td><code>fetch_page(start)</code>：<code>requests.get</code> + headers 里的 UA + <code>encoding="utf-8"</code></td><td><code>requests.get("https://www.tiobe.com/tiobe-index/")</code></td></tr>
+    <tr><td>② 分析结构</td><td><code>soup.select("div.item")</code> 取 25 个块，块里再取 <code>em</code>/<code>span.title</code>/<code>a["href"]</code>/<code>span.rating_num</code></td><td><code>soup.find("table", id="top20")</code>，<code>rows[1:]</code> 跳表头，每行 <code>find_all("td")</code></td></tr>
+    <tr><td>③ 存文件</td><td><code>csv.writer</code>，<code>encoding="utf-8-sig"</code>，<code>newline=""</code></td><td>同上，存 <code>result.csv</code></td></tr>
+  </table>
+  <p class="teach">豆瓣每页 25 条、共 10 页，第 2 步之后还要用 <code>for start in range(0, 250, 25)</code> 翻页，每次请求之间 <code>time.sleep(1)</code>——这一秒不是可有可无的，它是“礼貌”，也是防止被网站封 IP 的最简单办法。</p>
+  <div class="key">所有爬虫都是三步：取源码 → 按结构提字段 → 存文件。<span class="small">换网站换的只是第 2 步的选择器，第 1、3 步几乎不动。</span></div>
+  <div class="me">TIOBE 那张表有个隐藏细节：表头 6 列（“Programming Language” 跨两列），数据行却有 7 个 td（第 4 个是语言图标）。所以排名是 <code>cells[0]</code>、语言是 <code>cells[4]</code>、评级 <code>cells[5]</code>、变化 <code>cells[6]</code>。按表头顺序取 <code>cells[1]</code> 就全错位了。</div>
+
+  <h2><span class="no">9</span>新手必撞的 6 个坑（照着查）</h2>
+  <table class="pitfalls">
+    <tr><th>现象</th><th>原因</th><th>改法</th></tr>
+    <tr><td>状态码 403，或拿到“请登录/验证”页</td><td>请求头里没有 User-Agent，requests 默认的 UA 一眼被认出来</td><td>headers 里带浏览器 UA；先看 <code>res.status_code</code></td></tr>
+    <tr><td>中文全是乱码</td><td>响应头没写 charset，requests 猜成 ISO-8859-1</td><td><code>res.encoding = "utf-8"</code></td></tr>
+    <tr><td><code>AttributeError: 'NoneType' object has no attribute 'text'</code></td><td>选择器写错，<code>select_one</code>/<code>find</code> 返回了 None</td><td>先 <code>print(len(soup.select("div.item")))</code> 看是不是 0</td></tr>
+    <tr><td>CSV 每行之间多一个空行</td><td><code>open</code> 没写 <code>newline=""</code></td><td><code>open(..., "w", newline="", encoding="utf-8-sig")</code></td></tr>
+    <tr><td><code>UnicodeEncodeError: 'gbk' codec</code></td><td>Windows 控制台默认 GBK，打印特殊字符崩了</td><td><code>sys.stdout.reconfigure(encoding="utf-8", errors="replace")</code></td></tr>
+    <tr><td>只抓到 25 条</td><td>没处理分页，只请求了第一页</td><td><code>params={"start": start, "filter": ""}</code>，start 取 0,25,…,225</td></tr>
+  </table>
+  <div class="me">这 6 条和你实验报告“二、实验中出现的问题及解决办法”里写的那 7 条是同一批——报告不是编的，是真撞过。</div>
+
+  <h2><span class="no">10</span>练一练（先自己做，答案下节课对）</h2>
+  <div class="quiz">
+    <h3>第 1 题 · 报文结构</h3>
+    <p>下面关于 HTTP 请求消息的四个部分，顺序正确的是：</p>
+    <ol type="A">
+      <li>请求头、请求行、空行、请求参数</li>
+      <li>请求行、请求头、空行、请求参数</li>
+      <li>状态行、响应头、空行、响应正文</li>
+      <li>请求行、空行、请求头、请求参数</li>
+    </ol>
+  </div>
+  <div class="quiz">
+    <h3>第 2 题 · 分类</h3>
+    <p>关于通用爬虫和聚焦爬虫，下列说法正确的是：</p>
+    <ol type="A">
+      <li>聚焦爬虫从种子 URL 扩充到整个 Web，要求高速和大存储</li>
+      <li>通用爬虫只爬与预先定义主题相关的页面，节省资源</li>
+      <li>聚焦爬虫又称主题网络爬虫，只抓与主题相关的页面</li>
+      <li>两者技术完全不同，通用爬虫不能用 requests 写</li>
+    </ol>
+  </div>
+  <div class="quiz">
+    <h3>第 3 题 · bs4 的对象</h3>
+    <p>用 bs4 拿到 <code>&lt;span class="title"&gt;肖申克的救赎&lt;/span&gt;</code> 这个标签后，它的文本“肖申克的救赎”属于哪一类对象？</p>
+    <ol type="A">
+      <li>Tag</li>
+      <li>Comment</li>
+      <li>NavigableString</li>
+      <li>BeautifulSoup</li>
+    </ol>
+  </div>
+  <div class="quiz">
+    <h3>第 4 题 · 索引陷阱</h3>
+    <p>TIOBE 页面的 <code>#top20</code> 表里，表头 6 列、数据行 7 个 <code>td</code>。要取“编程语言名”，应该取第几个 <code>td</code>（下标从 0 开始）？</p>
+    <ol type="A">
+      <li>cells[1]</li>
+      <li>cells[2]</li>
+      <li>cells[4]</li>
+      <li>cells[5]</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

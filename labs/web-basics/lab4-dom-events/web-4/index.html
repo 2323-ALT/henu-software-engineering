@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM和BOM实验</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>DOM和BOM实验</h1>
+        
+        <section class="greeting-section">
+            <h2>一、根据系统时间显示问候语</h2>
+            <div class="greeting-box">
+                <div id="greeting"></div>
+                <div id="currentTime"></div>
+            </div>
+        </section>
+        
+        <section class="table-section">
+            <h2>二、动态生成表格</h2>
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th>学号</th>
+                        <th>姓名</th>
+                        <th>年龄</th>
+                        <th>专业</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </section>
+        
+        <section class="clock-section">
+            <h2>三、电子时钟</h2>
+            <div class="clock-box">
+                <div id="digitalClock"></div>
+                <button id="toggleClock">停止</button>
+            </div>
+        </section>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第六课 · 元组与集合</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center; }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">Python <span>手把手</span></div>
+    <div class="logo-sub">第六课 · 元组与集合</div>
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#tuple">1. 元组 tuple</a>
+      <a href="#unpack">2. 元组解包</a>
+      <a href="#set">3. 集合 set</a>
+      <a href="#dedup">4. 集合去重实战</a>
+      <a href="#quiz">5. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+    </div>
+
+    <div class="kicker">LESSON 06</div>
+    <h1>元组与集合：两个轻量容器</h1>
+    <p class="lead">除了列表，还有两个常用容器：元组（tuple）和集合（set）。它们各自有一手绝活，搞懂「什么时候用谁」最重要。</p>
+
+    <h2 id="tuple"><span class="no">1</span>元组 tuple：不能改的列表</h2>
+    <p>元组用圆括号 <code>()</code> 创建，长得像列表，但<strong>一旦创建就不能修改</strong>（不可变）：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>point = (3, 4)
+colors = ("红", "绿", "蓝")
+print(point[0])      # 3
+print(point[-1])     # 4
+
+# colors[0] = "黄"   # 报错！元组不可变</code></pre>
+    </div>
+    <table>
+      <tr><th></th><th>列表 list</th><th>元组 tuple</th></tr>
+      <tr><td>符号</td><td><code>[]</code></td><td><code>()</code></td></tr>
+      <tr><td>能否修改</td><td>能（可变）</td><td>不能（不可变）</td></tr>
+      <tr><td>用途</td><td>随时增减的数据</td><td>固定不变的数据（如坐标、配置）</td></tr>
+    </table>
+    <div class="warn"><b>一个著名陷阱：</b>单元素的元组必须加逗号 <code>(1,)</code>。写成 <code>(1)</code> 的话，Python 会当成普通的整数 1，不是元组。这是考试爱考的细节。</div>
+
+    <h2 id="unpack"><span class="no">2</span>元组解包：一次拆成多个变量</h2>
+    <p>元组最实用的技巧是「解包」——把里面几个值一次性分给几个变量：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>x, y = (3, 4)
+print(x)   # 3
+print(y)   # 4
+
+# 经典：交换两个变量的值，Python 一行搞定
+a, b = 1, 2
+a, b = b, a
+print(a, b)   # 2 1</code></pre>
+    </div>
+    <div class="tip"><b>大白话：</b>解包就是「把一盒糖一次倒出来，分给几个人」。左边几个变量，右边就得对应几个值，数量对不上会报错。</div>
+
+    <h2 id="set"><span class="no">3</span>集合 set：自动去重 + 交并差</h2>
+    <p>集合用花括号 <code>{}</code> 创建。它有两件别人没有的本事：<strong>自动去重</strong>、<strong>无序</strong>：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>s = {1, 2, 3, 3, 3, 3}
+print(s)      # {1, 2, 3}  重复的 3 自动没了</code></pre>
+    </div>
+    <p>集合还能做数学里的集合运算：</p>
+    <table>
+      <tr><th>运算</th><th>符号</th><th>例子</th><th>结果</th></tr>
+      <tr><td>并集</td><td><code>|</code></td><td><code>{1,2,3} | {2,3,4}</code></td><td><code>{1,2,3,4}</code></td></tr>
+      <tr><td>交集</td><td><code>&amp;</code></td><td><code>{1,2,3} &amp; {2,3,4}</code></td><td><code>{2,3}</code></td></tr>
+      <tr><td>差集</td><td><code>-</code></td><td><code>{1,2,3} - {2,3,4}</code></td><td><code>{1}</code></td></tr>
+    </table>
+
+    <h2 id="dedup"><span class="no">4</span>实战：一行去掉列表里的重复元素</h2>
+    <p>集合的「自动去重」最常见的用途，就是给列表去重。流程是「列表 → 集合（去重）→ 列表」：</p>
+    <div class="figure">
+      <svg viewBox="0 0 680 150" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>集合去重流程</title>
+        <desc>列表转集合去重再转回列表</desc>
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <rect x="40" y="45" width="160" height="60" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="120" y="68" text-anchor="middle" fill="#B5D4F4" font-size="14" dominant-baseline="central">[1,2,2,3,3,3]</text>
+          <text x="120" y="90" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central">列表（有重复）</text>
+
+          <rect x="260" y="45" width="160" height="60" rx="10" fill="#633806" stroke="#EF9F27" stroke-width="1"/>
+          <text x="340" y="68" text-anchor="middle" fill="#FAC775" font-size="14" dominant-baseline="central">{1, 2, 3}</text>
+          <text x="340" y="90" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central">set() 去重</text>
+
+          <rect x="480" y="45" width="160" height="60" rx="10" fill="#085041" stroke="#5DCAA5" stroke-width="1"/>
+          <text x="560" y="68" text-anchor="middle" fill="#9FE1CB" font-size="14" dominant-baseline="central">[1, 2, 3]</text>
+          <text x="560" y="90" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central">list() 转回</text>
+
+          <line x1="200" y1="75" x2="260" y2="75" stroke="#EF9F27" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="420" y1="75" x2="480" y2="75" stroke="#5DCAA5" stroke-width="1.5" marker-end="url(#arrow)"/>
+        </g>
+      </svg>
+      <div class="cap">去重三步：list → set → list</div>
+    </div>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>nums = [1, 2, 2, 3, 3, 3]
+unique = list(set(nums))
+print(unique)      # [1, 2, 3]</code></pre>
+    </div>
+
+    <h2 id="quiz"><span class="no">5</span>课堂练习</h2>
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>1. 元组和列表最本质的区别是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">元组用 []，列表用 ()</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">元组不可变，列表可变</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">没有区别</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>元组<strong>不可变</strong>（创建后不能改），列表可变。符号上正好反过来：元组用 <code>()</code>，列表用 <code>[]</code>。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>2. <code>(1, 2, 3)[-1]</code> 的值是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">1</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">2</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">3</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>负索引 -1 表示最后一个元素，值是 3。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>3. <code>{1, 2, 2, 3}</code> 的结果是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">{1, 2, 2, 3}</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">{1, 2, 3}</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">报错</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>集合<strong>自动去重</strong>，重复的 2 只保留一个，结果是 {1, 2, 3}。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">手写</span>4. 给一个含重复元素的列表，去掉重复项后输出。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)">显示答案</button>
+      <div class="answer hidden">
+        <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <pre><code>nums = [1, 2, 2, 3, 3, 3]
+print(list(set(nums)))</code></pre></div>
+        <div class="exp"><b>要点：</b><code>set(nums)</code> 转集合去重，再用 <code>list()</code> 转回列表。注意：去重后顺序不一定保持原顺序（集合无序）。</div>
+      </div>
+    </div>
+
+    <footer>
+      第六课 · 完。下一课：字典 dict，键值对存储，Python 里最像「查字典」的结构。<br>
+      卡住了随时喊我。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

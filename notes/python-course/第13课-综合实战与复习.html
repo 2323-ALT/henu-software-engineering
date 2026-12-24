@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-node-id="lLguLCzdhPzrXmdfhOmWEf">
+<head data-page-node-id="Vbop1dgFcaDhllSaU47Vhe">
+<meta charset="UTF-8" data-page-node-id="V5TNX09rtDDoE0r7Vdm288">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="HNZMAY9fz4EUwF3eGM59Yo">
+<title>Python 第十三课 · 综合实战与复习</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center; }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body data-page-node-id="JxWq8yzxWAqBU3ODBBKKK1">
+<div class="layout" data-page-node-id="B5du3HdtJG84d7OQOa6qV1">
+  <aside class="sidebar" data-page-node-id="ShwLtaPsSR2X7QrWXsyHQ7">
+    <div class="logo" data-page-node-id="mZfBzbb6F3Lex3TmjfuokR">Python <span data-page-node-id="1sg0fWVdgsiEhFoPBepzl7">手把手</span></div>
+    <div class="logo-sub" data-page-node-id="xA0PPaZXESGCylWhbQnWMh">第十三课 · 实战复习</div>
+    <div class="toc-title" data-page-node-id="9YSYqv4xJFNLvbjzV3bnrB">目录</div>
+    <nav class="toc" id="toc" data-page-node-id="ZcLZU1FnIGOSjjEWrWu0qW">
+      <a href="#project" data-page-node-id="qVXOpRz64efJ7V3SXQXpkv">1. 综合项目</a>
+      <a href="#map" data-page-node-id="lf1dbYUN5ka6gDAFMHF1CF">2. 知识图谱</a>
+      <a href="#exam" data-page-node-id="Pl56fI92MY9Isf1mYS2tNg">3. 期末高频考点</a>
+      <a href="#quiz" data-page-node-id="K5bNLCNhTAZJdrF2WpbPoD">4. 综合练习</a>
+    </nav>
+  </aside>
+
+  <main class="main" data-page-node-id="igHvDKtqAba3l2Kko7ZzPm">
+    <div class="topbar" data-page-node-id="7zP458XZae7Q2CcLyV6aJL">
+      <a class="back" href="index.html" data-page-node-id="LXW2AhaMLBsVp3MuAlLnGW">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" data-page-node-id="bjLGa5CYzlE3UyzdWsFbeZ">切换浅色</button>
+    </div>
+
+    <div class="kicker" data-page-node-id="TrpLSeU11nd3u7K2Ij27fj">LESSON 13</div>
+    <h1 data-page-node-id="rJOuorAoG4QyGiVj6sbBBN">综合实战与期末复习</h1>
+    <p class="lead" data-page-node-id="OAlTSA2vFBH9T26KINVCEZ">最后一课，把前面 12 课学的东西串起来，做一个完整项目，再给你一份考前复习清单。做完这个项目，你就真正「会用」Python 了。</p>
+
+    <h2 id="project" data-page-node-id="b7sSWGakQHnxMFUUTWhkcQ"><span class="no" data-page-node-id="twoth73G7NUd2G3iSZhYT7">1</span>综合项目：学生成绩管理系统</h2>
+    <p data-page-node-id="KlR4GQS8OngFWQTQNRoDd6">这个项目用到了<strong data-page-node-id="2qKtg0c2TLzOwCzobXlFo2">字典、函数、while 循环、if 判断、异常处理、文件读写、f-string</strong>——几乎覆盖全部课程内容。逐行读懂它，你的 Python 就过关了。</p>
+    <div class="code-wrap" data-page-node-id="pzxN3zzdFKkBJC9JcD8c6i"><button class="copy-btn" onclick="copyCode(this)" data-page-node-id="Sxt53rAGplmTgZ79IL4sk8">复制</button>
+      <pre data-page-node-id="rKVBxQ0u1b2TQoF3CeAE98"><code data-page-node-id="Th9FFnWMBiL1PafJqRg0Ib">scores = {}   # 字典：{姓名: 成绩}
+
+def add():
+    name = input("学生姓名：")
+    try:
+        score = int(input("成绩："))
+    except ValueError:
+        print("成绩必须是数字！")
+        return
+    scores[name] = score
+    print("已添加", name)
+
+def show_all():
+    if not scores:
+        print("暂无学生记录")
+        return
+    for name, score in scores.items():
+        print(f"{name}: {score}")
+
+def average():
+    if not scores:
+        print("暂无学生记录")
+        return
+    avg = sum(scores.values()) / len(scores)
+    print("平均分：", avg)
+
+def save():
+    with open("scores.txt", "w") as f:
+        for name, score in scores.items():
+            f.write(f"{name},{score}\n")
+    print("已保存到 scores.txt")
+
+while True:
+    print("\n1.添加  2.查看全部  3.平均分  4.保存  5.退出")
+    choice = input("请选择：")
+    if choice == "1":
+        add()
+    elif choice == "2":
+        show_all()
+    elif choice == "3":
+        average()
+    elif choice == "4":
+        save()
+    elif choice == "5":
+        print("再见！")
+        break
+    else:
+        print("无效选择，请重试")</code></pre>
+    </div>
+    <p data-page-node-id="ubqyqxDjMPosevV1xYXEVA">看懂这个项目，你就明白了「程序 = 数据 + 操作」。数据是 <code data-page-node-id="PvFFZ4fMYpI9OPiLvyh2b1">scores</code> 字典，操作是四个函数，主循环负责「反复让用户选择」。以后写任何程序都是这个骨架。</p>
+
+    <h2 id="map" data-page-node-id="LDlvDbGBfyGyzZ6Ij4Ur75"><span class="no" data-page-node-id="brCxpqCnWf0EB3Gg2Tm6GB">2</span>全课程知识图谱</h2>
+    <div class="figure" data-page-node-id="O2zlR3sdHbApifqgx5tNwR">
+      <svg viewBox="0 0 680 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="ZDigZEjBFbYiD8zwQmwZlB">
+        <title>Python 知识图谱</title>
+        <desc data-page-node-id="P5LJ5P0nj9x1XcMUt7Z9jb">六大主题的知识点总览</desc>
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif" data-page-node-id="7ca4v3M2a3NTBmliaHIEFr">
+          <rect x="40" y="20" width="190" height="90" rx="12" fill="#171b24" stroke="#5B8DEF" stroke-width="1" data-page-node-id="06KkHCvB8hdKK3Czk0IIzG"/>
+          <text x="135" y="44" text-anchor="middle" fill="#B5D4F4" font-size="14" dominant-baseline="central" data-page-node-id="Orp4EGC0zkzGN48nFqrzPn">语法基础</text>
+          <text x="135" y="68" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="xEGTBV8pJMyDkd3YE1SHFn">变量 / 数据类型</text>
+          <text x="135" y="86" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="0Qrh7liUKDGSH5QRiPGwrs">运算符 / 输入输出</text>
+
+          <rect x="245" y="20" width="190" height="90" rx="12" fill="#171b24" stroke="#47C6A0" stroke-width="1" data-page-node-id="HAS3fPtcjlCUtluFtB4zOL"/>
+          <text x="340" y="44" text-anchor="middle" fill="#9FE1CB" font-size="14" dominant-baseline="central" data-page-node-id="9Ggltg3QPhOWlRz5aB2f3B">流程控制</text>
+          <text x="340" y="68" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="xYzBEGRNG5Z65UiE1aF1Y5">if / while / for</text>
+          <text x="340" y="86" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="Dw8l4rshKz4bHGGV1pTDGI">break / continue</text>
+
+          <rect x="450" y="20" width="190" height="90" rx="12" fill="#171b24" stroke="#E8B04B" stroke-width="1" data-page-node-id="MWP81FnjIFKptaOMWQaZYv"/>
+          <text x="545" y="44" text-anchor="middle" fill="#FAC775" font-size="14" dominant-baseline="central" data-page-node-id="7EZBZtbBS7Q80kpaZAn6Rl">数据结构</text>
+          <text x="545" y="68" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="eg8kkd0B4fVXeEo15qgwoy">字符串 / 列表 / 元组</text>
+          <text x="545" y="86" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="Oe8B16ejnJliCP5BBSLNai">集合 / 字典</text>
+
+          <rect x="40" y="130" width="190" height="90" rx="12" fill="#171b24" stroke="#D4537E" stroke-width="1" data-page-node-id="AjGSOTgO8VyTPjU9YtlkMD"/>
+          <text x="135" y="154" text-anchor="middle" fill="#F4C0D1" font-size="14" dominant-baseline="central" data-page-node-id="2Hw5KKRYaXH1aA0CO3VnON">函数与文件</text>
+          <text x="135" y="178" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="ot0fEnEL53Yt6fYBGjLzZO">def / 参数 / return</text>
+          <text x="135" y="196" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="A21oT3Lf0x3eljJB29uup5">open / 读写</text>
+
+          <rect x="245" y="130" width="190" height="90" rx="12" fill="#171b24" stroke="#7F77DD" stroke-width="1" data-page-node-id="b2uTJu3eqt3ZHjGO54sy52"/>
+          <text x="340" y="154" text-anchor="middle" fill="#CECBF6" font-size="14" dominant-baseline="central" data-page-node-id="BMOf9rTbUScBVL1mdRzAxn">面向对象</text>
+          <text x="340" y="178" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="EAkRx7rx3xkVoYlIoS4KbA">class / 对象</text>
+          <text x="340" y="196" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="qnfmepn2RZVAk3iB5vUIRw">__init__ / 继承</text>
+
+          <rect x="450" y="130" width="190" height="90" rx="12" fill="#171b24" stroke="#378ADD" stroke-width="1" data-page-node-id="wACgmj4NrhxiGnonkdmabP"/>
+          <text x="545" y="154" text-anchor="middle" fill="#B5D4F4" font-size="14" dominant-baseline="central" data-page-node-id="lYr1LVMpaHKLzrpNWTOn4O">模块与异常</text>
+          <text x="545" y="178" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="QFH0VEwjdG4JONiq5lHBkM">import / 常用库</text>
+          <text x="545" y="196" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="t6rZoHakEjEEQ1UADjltNx">try / except</text>
+
+          <text x="340" y="255" text-anchor="middle" fill="#9aa3b2" font-size="13" data-page-node-id="sWV3wTGbsYFuBgClTULwBT">六大主题 → 最终都能汇聚到一个完整项目里</text>
+          <text x="340" y="280" text-anchor="middle" fill="#9aa3b2" font-size="13" data-page-node-id="8GyfwUyDQAA8H9vVDK1SSs">学 Python 的正确姿势：语法打底，项目串联</text>
+        </g>
+      </svg>
+      <div class="cap" data-page-node-id="ubRU7jBoHhRkuB8y2JWG9L">全课程知识全景：六大主题一图收</div>
+    </div>
+
+    <h2 id="exam" data-page-node-id="MZGQZDVW5hfVvP5ClEwTUd"><span class="no" data-page-node-id="Z6NzqOXKKYsAds6Xr9J69V">3</span>期末高频考点清单</h2>
+    <table data-page-node-id="0IIFdeIavpdxuXZRvdSbme">
+      <tr data-page-node-id="oReSjhqpIrRkFTl66OitUu"><th data-page-node-id="GLgQRyzKKDlEP68Ou4pZst">考点</th><th data-page-node-id="O3TwGEoBWcTeFlmBJTJrOk">必记要点</th></tr>
+      <tr data-page-node-id="vkG3cbaxZ3bwAxNJBetGC6"><td data-page-node-id="3wDPTKmNN18lmNYIltu3os">input 类型</td><td data-page-node-id="ApfJWmOGl4GbqGKG8roWmy"><code data-page-node-id="STGIkw1HWRqAi1dFum2jox">input()</code> 返回的永远是 str，运算前要 <code data-page-node-id="LvDUhD0hruhdt1FaOZZyl6">int()</code>/<code data-page-node-id="BRkqMbR5FzfUTKMOqeLYWn">float()</code></td></tr>
+      <tr data-page-node-id="jYqviTj3Wcx4FyHur5f3e6"><td data-page-node-id="rnp1ku8YiLWT3GZNrcU22q">赋值 vs 相等</td><td data-page-node-id="Vt4ERlTn4gQZALK8MZF52X"><code data-page-node-id="iEzcy2vK260NX3bcUghcO4">=</code> 赋值，<code data-page-node-id="Lb0SAOXbxRuaRXsqxCC4tN">==</code> 判断相等</td></tr>
+      <tr data-page-node-id="EmILUSY0bJuwzMhDEGCdhw"><td data-page-node-id="cTurF2WMvy8BODV7O3vdE1">range 左闭右开</td><td data-page-node-id="rYsXVAzLs0xj4Etg6nC4ft"><code data-page-node-id="s8PzluPV8DqC0Bxdz4zyPf">range(1, 5)</code> 不含 5</td></tr>
+      <tr data-page-node-id="Kd92JMzxmWaoBGnL5fi3MI"><td data-page-node-id="SCEDc9cTlWgTuKdJgu3ggq">切片反转</td><td data-page-node-id="aMyBXrthw8Zzu0Ma0cu75A"><code data-page-node-id="FsYUQG6VRuku2A2Be6PqGk">s[::-1]</code> 反转字符串/列表</td></tr>
+      <tr data-page-node-id="F5GYZdZUUEGPtvQU8S011Y"><td data-page-node-id="IIwqCayma57325lIVtt26G">整除与取余</td><td data-page-node-id="60dou6sQprcBjBm9XtIAg5"><code data-page-node-id="zkqwpDWHE9ylB4PruRYC9J">7 // 2</code> → 3，<code data-page-node-id="D0HwIOXZOhPqRT18UgoFYf">7 % 2</code> → 1</td></tr>
+      <tr data-page-node-id="8ljlYBriW3awpVzL3fUFNj"><td data-page-node-id="UGu6wvB9PfVcTIGdAkZZp7">字符串不可变</td><td data-page-node-id="0tWSSEC4fO49B36QhafDhp">字符串不能改字符，列表可以</td></tr>
+      <tr data-page-node-id="948D83TDVJy8zACpRqa96j"><td data-page-node-id="KVwCXy1DH7dwhZU8faPPLV">字典取值</td><td data-page-node-id="4k0r0LrxEYHGJ3hrNWkF6V"><code data-page-node-id="5RBuR5b8tDAXtpzRbelK3z">get(key, 默认)</code> 避免 KeyError</td></tr>
+      <tr data-page-node-id="khyGKJiPvhDDfvadEgMhzE"><td data-page-node-id="1GkBHiWCRykPQtZY6wgbjF">函数返回值</td><td data-page-node-id="5rZc2UtfKNMvChdCnG9lCW"><code data-page-node-id="B1S19EghXFSiEiF3G5lC33">return</code> 交结果，<code data-page-node-id="8QfARDzEy9bbvDhEDxzugJ">print</code> 只是显示</td></tr>
+      <tr data-page-node-id="lrJ1A7u8WiByCZfLpwKmuq"><td data-page-node-id="twRMR3BPN3IpHt79yHEFqN">文件模式</td><td data-page-node-id="Erqzkm7lNXVqqKqwAd2WYu"><code data-page-node-id="LgKwtz7B7boSw1IawXy533">"w"</code> 覆盖写，<code data-page-node-id="sEekm7qTI8d72wPUBTVESu">"a"</code> 追加，<code data-page-node-id="C0QKEnbrfK1oEz5PknbvZt">"r"</code> 读</td></tr>
+      <tr data-page-node-id="dQoAELyRMaxD8A883YjHPN"><td data-page-node-id="KJR0xQRJOSiE6lBzXCdgK9">异常捕获</td><td data-page-node-id="0hKtbUTthRCSGD1WdC43IK"><code data-page-node-id="zPSsbqIq7387IJdPPIGArh">try / except 具体类型</code></td></tr>
+    </table>
+
+    <h2 id="quiz" data-page-node-id="68p7X8f6tQYZLtgCh59fe0"><span class="no" data-page-node-id="WZkm7Rm1ddsaCgiP5lcTO9">4</span>综合练习</h2>
+    <div class="quiz" data-page-node-id="JV2xVFQY4bApmpTdXjobWB">
+      <div class="q" data-page-node-id="Vyf4cxna8rRNtf2HbIY6rc"><span class="tag" data-page-node-id="Ma4xOGdJN4EkPVEB7tA6o9">选择</span>1. 下面哪个能正确把用户输入转成整数？</div>
+      <div class="opts" data-quiz data-page-node-id="2W2ti0R7gQdG8Z3lhkIz4u">
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="kkHAVSKMDolK5GHa3VuA9G">input(int("数字"))</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)" data-page-node-id="BOvM4HHgp48zjW6bPIV9Rv">int(input("数字"))</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="HpjbnjBYziGKSiajwnEizx">str(input("数字"))</button>
+      </div>
+      <div class="exp hidden" data-page-node-id="8w49sVoRTyJR4NNHGGWOL0"><b data-page-node-id="Mihh3AItR8ufDFDFGzSwp3">解析：</b>先 <code data-page-node-id="F14RtYNw9pbiwYEaTPnSS6">input()</code> 拿字符串，再用 <code data-page-node-id="OPkafFvNhkdCA4nOJ41e6Y">int()</code> 包住它转整数。</div>
+    </div>
+
+    <div class="quiz" data-page-node-id="4UOqUsuYUebvcrhPFGlnsT">
+      <div class="q" data-page-node-id="uByHHpKZXJcOk9ahOKaxrk"><span class="tag" data-page-node-id="bvydGlWbtG4mAzKHZDaMpL">选择</span>2. <code data-page-node-id="vp84BCQnkR7jsa8Nw1K8Xl">s = "abc"; s[0] = "A"</code> 会怎样？</div>
+      <div class="opts" data-quiz data-page-node-id="zgkXJbZOlJEdXoMOSUS2RV">
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="ZW3X8WVyGwW79WSu6Me6WQ">正常改成 "Abc"</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)" data-page-node-id="zfTd4UC3pO2IxpgywRDSim">报错，字符串不可变</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="FRVCASE1DGYlTwSasytHz4">变成 None</button>
+      </div>
+      <div class="exp hidden" data-page-node-id="NO4CmTofsvpuPba1Jn7BTO"><b data-page-node-id="sb8guQmkLOkTRcxUXJFC2i">解析：</b>字符串<strong data-page-node-id="dzvIHo5NMo2Hy09THvKD7B">不可变</strong>，不能直接改字符，会报 TypeError。列表才支持 <code data-page-node-id="whd7rw7pgsTHLUOb39i390">lst[0] = x</code>。</div>
+    </div>
+
+    <div class="quiz" data-page-node-id="CJa4Qkyws0qzuvGGJa4sMN">
+      <div class="q" data-page-node-id="6H2s4F8uy0qnhHG2n4KKWm"><span class="tag" data-page-node-id="bEPIEwNHi0QaaHTJdkhARi">手写</span>3. 写一个函数，接收一个整数列表，返回其中的最大值。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)" data-page-node-id="ChjnG0zztDSvcihqI7GIYh">显示答案</button>
+      <div class="answer hidden" data-page-node-id="HczofOZizTk4UZCitBql0S">
+        <div class="code-wrap" data-page-node-id="ND3tZIg6BOqIY0lAhnx5o1"><button class="copy-btn" onclick="copyCode(this)" data-page-node-id="FVAMbhcxVURARmejugn8Na">复制</button>
+          <pre data-page-node-id="Go1H086jJjYfkFnic14W0w"><code data-page-node-id="CeOEeChgSreIsiKrCwrgMZ">def my_max(nums):
+    m = nums[0]
+    for n in nums:
+        if n > m:
+            m = n
+    return m
+
+print(my_max([3, 7, 1, 9, 4]))   # 9</code></pre></div>
+        <div class="exp" data-page-node-id="niYMGqzd7PD8HeG8X3yElI"><b data-page-node-id="ShMnYA7zg8AZ533nxTENTG">要点：</b>「假设第一个最大，逐个比较更新」是经典找最值套路。当然实战里直接用内置 <code data-page-node-id="55nSqj7ybA5PX3ZhwzyUu3">max(nums)</code> 也行。</div>
+      </div>
+    </div>
+
+    <div class="quiz" data-page-node-id="Inms23DXVF5jgln3DHqbs1">
+      <div class="q" data-page-node-id="QyjpYxWF4OCcofPcAUJGTB"><span class="tag" data-page-node-id="wzpTMb3fKUDGJBckAFOU2c">手写</span>4. 写程序统计一段文字里每个单词出现的次数，输出出现最多的那个词。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)" data-page-node-id="g0xvHqyYc5qTVz9yBEcB5P">显示答案</button>
+      <div class="answer hidden" data-page-node-id="zG5UB6kGMR9CQr0IpjOORw">
+        <div class="code-wrap" data-page-node-id="HIQE0hzYTtOdMqiArfYgOa"><button class="copy-btn" onclick="copyCode(this)" data-page-node-id="1CJ0dGTRHOk2ktkyjJwpUD">复制</button>
+          <pre data-page-node-id="D0GZYFLAWBCa8IStpG9SEX"><code data-page-node-id="d4AJtC1jD5i6chyIgjlXP6">text = "apple banana apple orange apple"
+words = text.split()
+count = {}
+for w in words:
+    count[w] = count.get(w, 0) + 1
+
+most = max(count, key=count.get)
+print("出现最多：", most, count[most])
+# 出现最多： apple 3</code></pre></div>
+        <div class="exp" data-page-node-id="RmRiEfboTqpJgG9B1lJOEW"><b data-page-node-id="qoEztH23FXnpp0xFsiehmv">要点：</b>词频统计 + <code data-page-node-id="ARuZQJNv0jG3dbcceilwzF">max(d, key=d.get)</code> 找出值最大的键，两个知识点一结合就是完整解法。</div>
+      </div>
+    </div>
+
+    <footer data-page-node-id="RPaCJ3sr7z6KYL2jsAISAt">
+      恭喜，整套 Python 手把手课程到这里就学完了。语法只是开始，<strong data-page-node-id="ygwSW9LjAtN9N2rtdHikIT">多写、多跑、多调错</strong>才是真正学会的唯一捷径。<br data-page-node-id="Zom8zUppPvq1goDB8HcWk2">
+      以后学校讲到哪、作业卡在哪，随时喊我，我接着带你练。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

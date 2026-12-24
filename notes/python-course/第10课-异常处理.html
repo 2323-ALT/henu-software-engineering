@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第十课 · 异常处理</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">Python <span>手把手</span></div>
+    <div class="logo-sub">第十课 · 异常</div>
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#what">1. 什么是异常</a>
+      <a href="#try">2. try / except</a>
+      <a href="#types">3. 常见异常类型</a>
+      <a href="#else">4. else / finally</a>
+      <a href="#quiz">5. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+    </div>
+
+    <div class="kicker">LESSON 10</div>
+    <h1>异常处理：让程序遇到错误不崩溃</h1>
+    <p class="lead">用户输入「abc」你却让他输入数字，程序就会崩。这一课教你用 try/except 把错误「接住」，让程序优雅地继续跑。</p>
+
+    <h2 id="what"><span class="no">1</span>什么是异常</h2>
+    <p>程序运行时出错了，Python 会抛出一个「异常」，如果没人接住，程序就中断退出。比如：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>n = int("abc")   # 报错！ValueError，程序在这里崩溃</code></pre>
+    </div>
+    <p>现实程序里用户可能乱输入，我们<strong>不能假设输入永远正确</strong>，所以要用异常处理兜底。</p>
+
+    <h2 id="try"><span class="no">2</span>try / except：把错误接住</h2>
+    <p>把可能出错的代码放 <code>try</code> 里，把「出错时怎么办」放 <code>except</code> 里：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>try:
+    n = int(input("请输入数字："))
+    print("你输入的是", n)
+except ValueError:
+    print("你输入的不是数字！")</code></pre>
+    </div>
+    <p>运行逻辑：try 里的代码正常就不走 except；一旦抛 ValueError，立刻跳到 except 执行，程序<strong>不会崩</strong>。</p>
+    <p>还能针对不同错误分开处理：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>try:
+    n = int(input("输入数字："))
+    print(10 / n)
+except ValueError:
+    print("不是数字")
+except ZeroDivisionError:
+    print("不能除以 0")</code></pre>
+    </div>
+
+    <h2 id="types"><span class="no">3</span>常见异常类型</h2>
+    <table>
+      <tr><th>异常</th><th>什么时候触发</th></tr>
+      <tr><td><code>ValueError</code></td><td>值不对，如 <code>int("abc")</code></td></tr>
+      <tr><td><code>TypeError</code></td><td>类型不对，如 <code>"a" + 1</code></td></tr>
+      <tr><td><code>ZeroDivisionError</code></td><td>除以 0</td></tr>
+      <tr><td><code>FileNotFoundError</code></td><td>文件不存在</td></tr>
+      <tr><td><code>KeyError</code></td><td>字典键不存在</td></tr>
+      <tr><td><code>IndexError</code></td><td>索引越界</td></tr>
+    </table>
+    <div class="warn"><b>一个坏习惯：</b>直接写 <code>except:</code>（不带类型）会吞掉<strong>所有</strong>错误，包括你没想到的 bug，让问题被隐藏。尽量写具体的异常类型。</div>
+
+    <h2 id="else"><span class="no">4</span>else 和 finally：锦上添花</h2>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>try:
+    n = int(input("输入数字："))
+except ValueError:
+    print("不是数字")
+else:
+    print("转换成功，结果是", n * 2)   # 没出错才执行
+finally:
+    print("程序结束")                   # 无论如何都执行</code></pre>
+    </div>
+    <table>
+      <tr><th>关键字</th><th>执行时机</th></tr>
+      <tr><td><code>else</code></td><td>try 里<strong>没出错</strong>时执行</td></tr>
+      <tr><td><code>finally</code></td><td><strong>无论如何</strong>都执行（常用于关闭文件、清理资源）</td></tr>
+    </table>
+
+    <h2 id="quiz"><span class="no">5</span>课堂练习</h2>
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>1. 捕获异常的语法是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">catch / throw</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">try / except</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">if / else</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>Python 用 <code>try / except</code> 捕获异常。catch/throw 是 Java、JavaScript 等语言的写法。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>2. <code>int("abc")</code> 会抛出什么异常？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">ValueError</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">TypeError</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">KeyError</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>"abc" 无法转成整数，属于<strong>值错误</strong> ValueError。TypeError 是类型错误，KeyError 是字典键不存在。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>3. finally 里的代码什么时候执行？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">只有出错时</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">只有没出错时</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">无论如何都执行</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>finally</code> 无论是否异常<strong>都会执行</strong>，常用于关闭文件、释放资源等收尾工作。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">手写</span>4. 写程序：让用户输入一个整数，输入非数字时给出友好提示而不是崩溃。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)">显示答案</button>
+      <div class="answer hidden">
+        <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <pre><code>try:
+    n = int(input("请输入整数："))
+    print("你输入的是", n)
+except ValueError:
+    print("请输入一个真正的整数")</code></pre></div>
+        <div class="exp"><b>要点：</b>把 <code>int(input(...))</code> 放进 try，用 <code>except ValueError</code> 接住转换失败的错误。</div>
+      </div>
+    </div>
+
+    <footer>
+      第十课 · 完。下一课：面向对象 class，用「模板 + 实例」的思路组织代码。<br>
+      卡住了随时喊我。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

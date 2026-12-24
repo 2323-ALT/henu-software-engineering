@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第五课 · 列表 list</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center; }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">Python <span>手把手</span></div>
+    <div class="logo-sub">第五课 · 列表</div>
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#create">1. 创建列表</a>
+      <a href="#access">2. 索引与切片</a>
+      <a href="#crud">3. 增删改查</a>
+      <a href="#loop">4. 遍历列表</a>
+      <a href="#method">5. 常用方法</a>
+      <a href="#comp">6. 列表推导式</a>
+      <a href="#quiz">7. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+    </div>
+
+    <div class="kicker">LESSON 05</div>
+    <h1>列表：Python 装数据的主力容器</h1>
+    <p class="lead">列表就是一排能装东西的格子，可以装数字、字符串、甚至别的列表。它是你写程序用得最多的结构，这课一定要吃透。</p>
+
+    <h2 id="create"><span class="no">1</span>创建列表</h2>
+    <p>用方括号 <code>[]</code>，元素之间用逗号隔开：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>fruits = ["苹果", "香蕉", "橙子"]
+nums = [1, 2, 3, 4, 5]
+mixed = [1, "一涵", 3.14, True]   # 列表可以混装不同类型
+empty = []                        # 空列表</code></pre>
+    </div>
+    <div class="figure">
+      <svg viewBox="0 0 680 150" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>列表结构</title>
+        <desc>列表是带索引的一排格子</desc>
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <rect x="40" y="30" width="120" height="52" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="100" y="56" text-anchor="middle" fill="#e7eaf0" font-size="18" dominant-baseline="central">苹果</text>
+          <rect x="170" y="30" width="120" height="52" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="230" y="56" text-anchor="middle" fill="#e7eaf0" font-size="18" dominant-baseline="central">香蕉</text>
+          <rect x="300" y="30" width="120" height="52" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="360" y="56" text-anchor="middle" fill="#e7eaf0" font-size="18" dominant-baseline="central">橙子</text>
+          <g fill="#47C6A0" font-size="14">
+            <text x="100" y="108" text-anchor="middle">索引 0</text>
+            <text x="230" y="108" text-anchor="middle">索引 1</text>
+            <text x="360" y="108" text-anchor="middle">索引 2</text>
+          </g>
+          <text x="520" y="56" fill="#9aa3b2" font-size="13" dominant-baseline="central">← 有序、带索引</text>
+        </g>
+      </svg>
+      <div class="cap">列表 = 一排带门牌号（索引）的格子</div>
+    </div>
+
+    <h2 id="access"><span class="no">2</span>索引与切片：和字符串一个套路</h2>
+    <p>列表的索引、切片规则，和上一课字符串<strong>完全一样</strong>（从 0 开始、左闭右开、负索引倒着数）：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>fruits = ["苹果", "香蕉", "橙子"]
+print(fruits[0])      # 苹果
+print(fruits[-1])     # 橙子（最后一个）
+print(fruits[0:2])    # ['苹果', '香蕉']</code></pre>
+    </div>
+
+    <h2 id="crud"><span class="no">3</span>增删改查：列表的四种基本功</h2>
+    <p>列表和字符串最大的不同：<strong>它是可变的</strong>，能随时增删改。四个操作各配一个方法：</p>
+    <table>
+      <tr><th>操作</th><th>方法</th><th>说明</th></tr>
+      <tr><td>增（尾部）</td><td><code>append(x)</code></td><td>往末尾加一个</td></tr>
+      <tr><td>增（指定）</td><td><code>insert(i, x)</code></td><td>在索引 i 处插入</td></tr>
+      <tr><td>删（按值）</td><td><code>remove(x)</code></td><td>删第一个匹配的值</td></tr>
+      <tr><td>删（按位）</td><td><code>pop()</code></td><td>删最后一个并返回它</td></tr>
+      <tr><td>改</td><td><code>lst[i] = x</code></td><td>直接改某个位置</td></tr>
+      <tr><td>查</td><td><code>lst[i]</code> / <code>in</code></td><td>按索引取 / 判断是否存在</td></tr>
+    </table>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>fruits = ["苹果", "香蕉"]
+fruits.append("橙子")        # ['苹果', '香蕉', '橙子']
+fruits.insert(0, "葡萄")     # ['葡萄', '苹果', '香蕉', '橙子']
+fruits.remove("香蕉")        # ['葡萄', '苹果', '橙子']
+last = fruits.pop()          # 删掉并返回 '橙子'
+fruits[0] = "西瓜"           # ['西瓜', '苹果']</code></pre>
+    </div>
+    <div class="warn"><b>易错：</b><code>remove(x)</code> 只删<strong>第一个</strong>匹配项，如果有多个相同值，剩下的还在。而且如果 x 不在列表里，会直接报错。</div>
+
+    <h2 id="loop"><span class="no">4</span>遍历列表：逐个取出来处理</h2>
+    <p>用 for 循环遍历列表，是最常用的操作之一：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>fruits = ["苹果", "香蕉", "橙子"]
+for f in fruits:
+    print("我喜欢吃", f)</code></pre>
+    </div>
+    <p>如果需要同时拿到「索引 + 值」，用 <code>enumerate()</code>：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>for i, f in enumerate(fruits):
+    print(i, f)
+# 0 苹果  1 香蕉  2 橙子</code></pre>
+    </div>
+
+    <h2 id="method"><span class="no">5</span>常用方法：排序、反转、长度</h2>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>nums = [3, 1, 4, 1, 5]
+nums.sort()          # 原地排序（从小到大）
+print(nums)          # [1, 1, 3, 4, 5]
+nums.reverse()       # 原地反转
+print(nums)          # [5, 4, 3, 1, 1]
+print(len(nums))     # 5  长度
+print(3 in nums)     # True  是否存在</code></pre>
+    </div>
+    <div class="tip"><b>大白话：</b><code>len()</code> 是函数（带括号包住列表），<code>sort()</code>/<code>reverse()</code> 是方法（列表点出来的）。注意 <code>sort()</code> 会<strong>直接改原列表</strong>，不会返回新列表。</div>
+
+    <h2 id="comp"><span class="no">6</span>列表推导式：一行生成列表</h2>
+    <p>想「根据一个规则批量生成列表」，用推导式，一行顶一个 for 循环：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code># 传统写法：1 到 5 的平方
+squares = []
+for x in range(1, 6):
+    squares.append(x * x)
+
+# 推导式：同样结果，一行搞定
+squares = [x * x for x in range(1, 6)]
+print(squares)   # [1, 4, 9, 16, 25]</code></pre>
+    </div>
+    <p>格式记法：<code>[表达式 for 变量 in 序列]</code>。还能加条件过滤，比如只要偶数：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>evens = [x for x in range(1, 11) if x % 2 == 0]
+print(evens)     # [2, 4, 6, 8, 10]</code></pre>
+    </div>
+
+    <h2 id="quiz"><span class="no">7</span>课堂练习</h2>
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>1. <code>[1, 2, 3][1]</code> 的值是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">1</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">2</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">3</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>索引从 0 开始，[1] 是第二个元素，值是 2。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>2. 往列表末尾加一个元素，用什么方法？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">append()</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">insert()</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">remove()</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>append(x)</code> 加到末尾；<code>insert(i, x)</code> 是插入指定位置；<code>remove(x)</code> 是删除。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>3. <code>len([1, 2, 3])</code> 的结果是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">2</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">3</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">报错</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>len()</code> 返回元素个数，列表有 3 个元素，结果是 3。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>4. <code>remove(x)</code> 和 <code>pop()</code> 的区别是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">没有区别</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">remove 按值删，pop 按位置删并返回</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">pop 按值删，remove 按位置删</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>remove(x)</code> 按<strong>值</strong>删第一个匹配；<code>pop()</code> 按<strong>位置</strong>删（默认最后）并返回被删的元素。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">手写</span>5. 用列表推导式生成 1 到 10 的平方列表。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)">显示答案</button>
+      <div class="answer hidden">
+        <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <pre><code>squares = [x * x for x in range(1, 11)]
+print(squares)
+# [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]</code></pre></div>
+        <div class="exp"><b>要点：</b>格式 <code>[表达式 for 变量 in range]</code>，<code>x * x</code> 是表达式，<code>range(1, 11)</code> 提供 1 到 10。</div>
+      </div>
+    </div>
+
+    <footer>
+      第五课 · 完。下一课：元组 tuple 和集合 set，两个轻量容器。<br>
+      卡住了随时喊我。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

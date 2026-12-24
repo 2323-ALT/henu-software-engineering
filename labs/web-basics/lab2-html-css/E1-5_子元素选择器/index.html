@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E1-5 子元素选择器</title>
+    <style>
+        div > p{
+            color: red;
+            background: yellow;
+            font-family: 宋体;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <div>外语学院</div>
+        <div>文学院</div>
+        <div>
+            软件学院
+            <p>软件工程系</p>
+            <p>网络工程系</p>
+        </div>
+        <div>
+            历史文化学院
+            <span>
+                <p>旅游管理系</p>
+            </span>
+            <span>
+                <p>历史系</p>
+            </span>
+        </div>
+    </div>
+</body>
+</html>

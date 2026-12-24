@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E3-3 列表样式</title>
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        ul {
+            list-style: none;
+        }
+        .all {
+            width: 500px;
+            margin: 20px auto;
+            border: 1px solid #ccc;
+        }
+        .hd {
+            border-top: 3px solid orange;
+            padding: 10px;
+            border-bottom: 3px solid #ccc;
+        }
+        .bd li {
+            background: url("./qipao.jpg") no-repeat left center;
+            padding-left: 15px;
+            line-height: 35px;
+            border-bottom: 1px dashed #eee;
+        }
+        .bd li a {
+            text-decoration: none;
+            color: black;
+        }
+        .bd li a.one {
+            color: #f60;
+        }
+        .bd li a.two {
+            color: #66ccff;
+        }
+        .bd li a:hover {
+            background: url("./li_bg.png") no-repeat left center;
+            padding-left: 30px;
+            color: #42f3be;
+        }
+    </style>
+</head>
+<body>
+    <div class="all">
+        <h2 class="hd">动态新闻</h2>
+        <ul class="bd">
+            <li><a href="#" class="one">河南大学大型人才招聘会成功举行</a></li>
+            <li><a href="#">设计免费公开课-授技数码照片图像精修技巧</a></li>
+            <li><a href="#" class="two">花再多钱也买不来的UI面试神器免费送啦</a></li>
+            <li><a href="#">2022版全新Python入门教程免费领</a></li>
+        </ul>
+    </div>
+</body>
+</html>

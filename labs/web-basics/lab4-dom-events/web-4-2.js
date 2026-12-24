@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动态生成表格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #11998e;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        tbody tr:hover {
+            background-color: #f0fff5;
+            transform: scale(1.01);
+            transition: transform 0.2s;
+        }
+        .delete-btn {
+            color: #e63946;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            background: #ffebee;
+        }
+        .delete-btn:hover {
+            background: #ffcdd2;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>学生信息表</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>学号</th>
+                    <th>姓名</th>
+                    <th>年龄</th>
+                    <th>专业</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const students = [
+            { id: '2023001', name: '张三', age: 18, major: '计算机科学' },
+            { id: '2023002', name: '李四', age: 19, major: '软件工程' },
+            { id: '2023003', name: '王五', age: 18, major: '网络工程' },
+            { id: '2023004', name: '赵六', age: 20, major: '人工智能' },
+            { id: '2023005', name: '钱七', age: 19, major: '信息安全' }
+        ];
+
+        function renderTable() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            students.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.age}</td>
+                    <td>${student.major}</td>
+                    <td><a href="#" class="delete-btn" data-index="${index}">删除</a></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function deleteRow(event) {
+            const target = event.target;
+            if (target.classList.contains('delete-btn')) {
+                event.preventDefault();
+                const index = parseInt(target.dataset.index);
+                students.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            document.getElementById('tableBody').addEventListener('click', deleteRow);
+        });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动态生成表格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #11998e;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        tbody tr:hover {
+            background-color: #f0fff5;
+            transform: scale(1.01);
+            transition: transform 0.2s;
+        }
+        .delete-btn {
+            color: #e63946;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            background: #ffebee;
+        }
+        .delete-btn:hover {
+            background: #ffcdd2;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>学生信息表</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>学号</th>
+                    <th>姓名</th>
+                    <th>年龄</th>
+                    <th>专业</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const students = [
+            { id: '2023001', name: '张三', age: 18, major: '计算机科学' },
+            { id: '2023002', name: '李四', age: 19, major: '软件工程' },
+            { id: '2023003', name: '王五', age: 18, major: '网络工程' },
+            { id: '2023004', name: '赵六', age: 20, major: '人工智能' },
+            { id: '2023005', name: '钱七', age: 19, major: '信息安全' }
+        ];
+
+        function renderTable() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            students.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.age}</td>
+                    <td>${student.major}</td>
+                    <td><a href="#" class="delete-btn" data-index="${index}">删除</a></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function deleteRow(event) {
+            const target = event.target;
+            if (target.classList.contains('delete-btn')) {
+                event.preventDefault();
+                const index = parseInt(target.dataset.index);
+                students.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            document.getElementById('tableBody').addEventListener('click', deleteRow);
+        });
+    </script>
+</body>
+</html>

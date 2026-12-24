@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E1-4 后代选择器</title>
+    <style>
+        .list > ul > li:nth-child(3) > ul > li {
+            color: red;
+            background: yellow;
+            font-family: 宋体;
+        }
+    </style>
+</head>
+<body class="list">
+    <ul>
+        <li>网站首页</li>
+        <li>新房源</li>
+        <li>二手房
+            <ul>
+                <li>出售房源</li>
+                <li>求购房源</li>
+            </ul>
+        </li>
+        <li>租房</li>
+        <li>网站首页</li>
+        <li>新车</li>
+        <li>二手车
+            <ul>
+                <li>出售二手车</li>
+                <li>求购二手车</li>
+            </ul>
+        </li>
+        <li>租房</li>
+    </ul>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第九课 · 文件操作</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center; }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">Python <span>手把手</span></div>
+    <div class="logo-sub">第九课 · 文件</div>
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#open">1. 打开文件</a>
+      <a href="#mode">2. 三种模式</a>
+      <a href="#write">3. 写文件</a>
+      <a href="#read">4. 读文件</a>
+      <a href="#with">5. with 自动关闭</a>
+      <a href="#quiz">6. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+    </div>
+
+    <div class="kicker">LESSON 09</div>
+    <h1>文件操作：让程序读写电脑里的文件</h1>
+    <p class="lead">之前程序的数据一关就没了。这一课教你读写文件，让数据能「存下来、下次再用」，这是做正经项目的基础。</p>
+
+    <h2 id="open"><span class="no">1</span>打开文件：open()</h2>
+    <p>读写文件的第一步都是 <code>open()</code>，它返回一个「文件对象」，之后所有操作都靠它：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>f = open("test.txt", "r")   # 打开文件，模式 r 表示读
+content = f.read()          # 读内容
+f.close()                   # 用完关闭</code></pre>
+    </div>
+    <div class="warn"><b>别忘 close：</b>文件用完要 <code>close()</code> 关闭，否则会占用系统资源。不过第 5 节的 <code>with</code> 能让你自动关闭，更推荐。</div>
+
+    <h2 id="mode"><span class="no">2</span>三种模式：读、写、追加</h2>
+    <table>
+      <tr><th>模式</th><th>含义</th><th>注意</th></tr>
+      <tr><td><code>"r"</code></td><td>读（默认）</td><td>文件必须存在，否则报错</td></tr>
+      <tr><td><code>"w"</code></td><td>写</td><td><strong>覆盖</strong>原内容；文件不存在则新建</td></tr>
+      <tr><td><code>"a"</code></td><td>追加</td><td>在<strong>末尾</strong>继续写；不存在则新建</td></tr>
+    </table>
+    <div class="key"><b>最容易踩的坑：</b>用 <code>"w"</code> 打开一个已有文件，会<strong>清空</strong>它原来的内容再写。想保留旧内容继续加，要用 <code>"a"</code>（append 追加）。</div>
+
+    <h2 id="write"><span class="no">3</span>写文件</h2>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>with open("test.txt", "w") as f:
+    f.write("你好，Python\n")
+    f.write("这是第二行")</code></pre>
+    </div>
+    <p>注意 <code>write()</code> 不会自动换行，要换行得自己加 <code>\n</code>（换行符）。</p>
+
+    <h2 id="read"><span class="no">4</span>读文件</h2>
+    <p>读文件有三种粒度，按需选择：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>with open("test.txt", "r") as f:
+    all_text = f.read()          # 一次性读全部
+    one_line = f.readline()      # 只读一行
+    all_lines = f.readlines()    # 读所有行，存成列表</code></pre>
+    </div>
+    <p>最常用的是一行一行处理，直接 for 循环文件对象即可：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>with open("test.txt", "r") as f:
+    for line in f:
+        print(line.strip())   # strip 去掉每行末尾的换行符</code></pre>
+    </div>
+
+    <h2 id="with"><span class="no">5</span>with：自动关闭，放心用</h2>
+    <p><code>with open(...) as f:</code> 是最推荐的写法，它会在代码块结束后<strong>自动关闭文件</strong>，你永远不用担心忘写 close：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code># 推荐写法：自动关闭
+with open("test.txt", "r") as f:
+    print(f.read())
+# 缩进结束，文件已自动关闭</code></pre>
+    </div>
+
+    <h2 id="quiz"><span class="no">6</span>课堂练习</h2>
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>1. 以「写入并覆盖」的方式打开文件，用什么模式？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"r"</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">"w"</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"a"</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>"w"</code> 是写模式，会<strong>覆盖</strong>原内容；<code>"a"</code> 是追加；<code>"r"</code> 是读。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>2. 想在文件末尾继续添加内容，用什么模式？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"w"</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">"a"</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"r"</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>"a"</code>（append）在末尾追加，保留旧内容。用 <code>"w"</code> 会先清空。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>3. <code>with open(...)</code> 写法的主要好处是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">自动关闭文件</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">读写更快</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">能打开不存在的文件</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>with</code> 在代码块结束后<strong>自动关闭文件</strong>，不用手动 close，避免资源泄漏。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">手写</span>4. 写程序：让用户输入一句话，写入文件 note.txt，然后再读出来打印。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)">显示答案</button>
+      <div class="answer hidden">
+        <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <pre><code>text = input("输入一句话：")
+
+with open("note.txt", "w") as f:
+    f.write(text)
+
+with open("note.txt", "r") as f:
+    print("文件内容是：", f.read())</code></pre></div>
+        <div class="exp"><b>要点：</b>先 <code>"w"</code> 写入，再 <code>"r"</code> 读出。用 with 自动关闭文件。</div>
+      </div>
+    </div>
+
+    <footer>
+      第九课 · 完。下一课：异常处理 try/except，让程序遇到错误不崩溃。<br>
+      卡住了随时喊我。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

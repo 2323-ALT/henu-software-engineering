@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第十二课 · 模块与常用库</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center; }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">Python <span>手把手</span></div>
+    <div class="logo-sub">第十二课 · 模块</div>
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#import">1. import 导入</a>
+      <a href="#from">2. from 导入</a>
+      <a href="#math">3. math 数学库</a>
+      <a href="#random">4. random 随机</a>
+      <a href="#datetime">5. datetime 时间</a>
+      <a href="#own">6. 自定义模块</a>
+      <a href="#quiz">7. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+    </div>
+
+    <div class="kicker">LESSON 12</div>
+    <h1>模块与常用库：学会「借用」现成代码</h1>
+    <p class="lead">很多功能别人早就写好了，你 import 一下就能用，不用重复造轮子。Python 自带一堆好用的「库」，这课挑三个最常用的学。</p>
+
+    <h2 id="import"><span class="no">1</span>import：把工具箱搬进来</h2>
+    <p>模块就像一个「工具箱」，里面装着一堆函数和常量。用 <code>import</code> 把它搬进来，然后 <code>模块名.函数名</code> 调用：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>import math
+print(math.sqrt(16))    # 4.0  开平方
+print(math.pi)          # 3.141592653589793  圆周率</code></pre>
+    </div>
+
+    <h2 id="from"><span class="no">2</span>from 导入：只拿想要的</h2>
+    <p>只想用一个函数，可以用 <code>from 模块 import 函数</code>，这样调用时不用写模块名前缀：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>from math import sqrt
+print(sqrt(16))    # 4.0，直接写函数名即可</code></pre>
+    </div>
+    <table>
+      <tr><th>写法</th><th>调用方式</th></tr>
+      <tr><td><code>import math</code></td><td><code>math.sqrt(16)</code></td></tr>
+      <tr><td><code>from math import sqrt</code></td><td><code>sqrt(16)</code></td></tr>
+    </table>
+
+    <h2 id="math"><span class="no">3</span>math：数学函数</h2>
+    <table>
+      <tr><th>函数</th><th>作用</th><th>例子</th></tr>
+      <tr><td><code>sqrt(x)</code></td><td>开平方</td><td><code>sqrt(16)</code> → <code>4.0</code></td></tr>
+      <tr><td><code>pow(x, y)</code></td><td>x 的 y 次方</td><td><code>pow(2, 3)</code> → <code>8.0</code></td></tr>
+      <tr><td><code>ceil(x)</code></td><td>向上取整</td><td><code>ceil(3.1)</code> → <code>4</code></td></tr>
+      <tr><td><code>floor(x)</code></td><td>向下取整</td><td><code>floor(3.9)</code> → <code>3</code></td></tr>
+      <tr><td><code>pi</code></td><td>圆周率（常量）</td><td><code>math.pi</code></td></tr>
+    </table>
+
+    <h2 id="random"><span class="no">4</span>random：随机数</h2>
+    <p>做游戏、抽奖、模拟都要用随机数：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>import random
+print(random.randint(1, 10))            # 1~10 的随机整数（含两端）
+print(random.choice(["苹果", "香蕉"]))   # 随机选一个
+print(random.random())                  # 0~1 之间的随机小数</code></pre>
+    </div>
+
+    <h2 id="datetime"><span class="no">5</span>datetime：日期时间</h2>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>import datetime
+now = datetime.datetime.now()
+print(now)                    # 2026-09-07 15:48:21.123456
+print(now.year)               # 2026
+print(now.strftime("%Y-%m-%d"))   # 2026-09-07  格式化输出</code></pre>
+    </div>
+
+    <h2 id="own"><span class="no">6</span>自定义模块：你自己的工具库</h2>
+    <p>你也可以把自己写的函数存成一个 .py 文件，当作模块 import。比如新建一个 <code>mytool.py</code>：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code># mytool.py 文件内容
+def greet(name):
+    return "你好，" + name
+
+# 另一个文件里 import 使用
+import mytool
+print(mytool.greet("一涵"))   # 你好，一涵</code></pre>
+    </div>
+    <div class="tip"><b>要点：</b>自定义模块和调用它的文件要放在<strong>同一个文件夹</strong>里，Python 才能找到。</div>
+
+    <h2 id="quiz"><span class="no">7</span>课堂练习</h2>
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>1. 导入一个模块用什么关键字？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">include</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">import</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">using</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>Python 用 <code>import</code> 导入模块。include 是 C 的写法，using 是 C# 的。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>2. <code>from math import sqrt</code> 之后，怎么调用开平方？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">math.sqrt()</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">sqrt()</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">math()</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>from ... import ...</code> 把函数直接拿进来了，调用时<strong>直接写函数名</strong> <code>sqrt()</code>，不用加模块前缀。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>3. <code>random.randint(1, 6)</code> 返回什么？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">1~6 的随机整数</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">1~5 的随机整数</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">0~6 的随机整数</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>randint(1, 6)</code> 是<strong>闭区间</strong>，包含两端的 1 和 6，返回 1~6 的随机整数。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">手写</span>4. 用 random 模拟掷骰子，打印 1~6 的随机结果。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)">显示答案</button>
+      <div class="answer hidden">
+        <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <pre><code>import random
+print(random.randint(1, 6))</code></pre></div>
+        <div class="exp"><b>要点：</b>骰子是 1~6 共 6 个面，<code>randint(1, 6)</code> 正好对应。</div>
+      </div>
+    </div>
+
+    <footer>
+      第十二课 · 完。下一课：综合实战 + 期末复习，把前面全串起来做一个完整项目。<br>
+      卡住了随时喊我。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

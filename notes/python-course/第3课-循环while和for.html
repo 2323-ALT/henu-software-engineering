@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第三课 · 循环 while / for</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center; }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">Python <span>手把手</span></div>
+    <div class="logo-sub">第三课 · 循环</div>
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#why">1. 为什么要循环</a>
+      <a href="#while">2. while 循环</a>
+      <a href="#for">3. for + range</a>
+      <a href="#break">4. break / continue</a>
+      <a href="#sum">5. 累加器模式</a>
+      <a href="#nest">6. 嵌套循环</a>
+      <a href="#quiz">7. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+    </div>
+
+    <div class="kicker">LESSON 03</div>
+    <h1>循环：重复的事交给电脑</h1>
+    <p class="lead">电脑最擅长干的事就是「不厌其烦地重复」。这一课教你用 while 和 for，让一段代码自动跑几百上千遍。</p>
+
+    <h2 id="why"><span class="no">1</span>为什么要循环</h2>
+    <p>想打印 1 到 100，你不会傻到写 100 行 print。有了循环，两行就搞定：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>for i in range(1, 101):
+    print(i)</code></pre>
+    </div>
+    <p>循环的本质就一句话：<strong>只要条件还成立，就一直重复做</strong>。Python 里有两个主力循环——<code>while</code> 和 <code>for</code>。</p>
+
+    <h2 id="while"><span class="no">2</span>while 循环：条件成立就转</h2>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>i = 1
+while i <= 5:
+    print(i)
+    i = i + 1</code></pre>
+    </div>
+    <p>运行结果：<code>1 2 3 4 5</code>。它的执行流程是这样的：</p>
+    <div class="figure">
+      <svg viewBox="0 0 680 200" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>while 循环流程</title>
+        <desc>判断条件，成立则执行并回到判断，不成立则结束</desc>
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <rect x="250" y="16" width="180" height="48" rx="24" fill="#633806" stroke="#EF9F27" stroke-width="1"/>
+          <text x="340" y="40" text-anchor="middle" fill="#FAC775" font-size="14" dominant-baseline="central">i &lt;= 5 ?</text>
+
+          <rect x="480" y="16" width="150" height="48" rx="10" fill="#085041" stroke="#5DCAA5" stroke-width="1"/>
+          <text x="555" y="40" text-anchor="middle" fill="#9FE1CB" font-size="14" dominant-baseline="central">结束</text>
+
+          <rect x="250" y="130" width="180" height="48" rx="10" fill="#0C447C" stroke="#85B7EB" stroke-width="1"/>
+          <text x="340" y="154" text-anchor="middle" fill="#B5D4F4" font-size="14" dominant-baseline="central">print(i); i += 1</text>
+
+          <line x1="430" y1="40" x2="480" y2="40" stroke="#5DCAA5" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="448" y="26" text-anchor="middle" fill="#5DCAA5" font-size="13" dominant-baseline="central">否</text>
+          <line x1="340" y1="64" x2="340" y2="130" stroke="#85B7EB" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="355" y="98" fill="#85B7EB" font-size="13" dominant-baseline="central">是</text>
+          <path d="M250 154 L170 154 L170 40 L250 40" fill="none" stroke="#9aa3b2" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="118" y="100" fill="#9aa3b2" font-size="13">回到开头</text>
+        </g>
+      </svg>
+      <div class="cap">while 是「转圈圈」：先判断，成立就执行，执行完又回到判断</div>
+    </div>
+    <p>注意 <code>i = i + 1</code> 这行——它让 i 每次 +1，最终超过 5 让条件变成 False，循环才停下来。</p>
+    <div class="warn"><b>死循环警告：</b>如果<strong>忘了写</strong> <code>i = i + 1</code>，i 永远是 1，条件永远成立，程序会一直转下去卡死。写 while 时先问自己一句：「这个条件最终会变成 False 吗？」</div>
+
+    <h2 id="for"><span class="no">3</span>for + range：按次数循环</h2>
+    <p>「重复固定次数」用 for 更省心。它靠 <code>range()</code> 生成一串数字，然后逐个拿出来：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>for i in range(5):
+    print(i)
+# 输出：0 1 2 3 4</code></pre>
+    </div>
+    <p><code>range(5)</code> 生成的是 <code>0, 1, 2, 3, 4</code>——<strong>从 0 开始，到 5 为止但不含 5</strong>，一共 5 个数。看图：</p>
+    <div class="figure">
+      <svg viewBox="0 0 680 130" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>range(5) 的左闭右开</title>
+        <desc>range(5) 包含 0 到 4，不包含 5</desc>
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <rect x="40" y="40" width="95" height="48" rx="10" fill="#0C447C" stroke="#85B7EB" stroke-width="1"/>
+          <text x="87" y="64" text-anchor="middle" fill="#B5D4F4" font-size="18" dominant-baseline="central">0</text>
+          <rect x="142" y="40" width="95" height="48" rx="10" fill="#0C447C" stroke="#85B7EB" stroke-width="1"/>
+          <text x="189" y="64" text-anchor="middle" fill="#B5D4F4" font-size="18" dominant-baseline="central">1</text>
+          <rect x="244" y="40" width="95" height="48" rx="10" fill="#0C447C" stroke="#85B7EB" stroke-width="1"/>
+          <text x="291" y="64" text-anchor="middle" fill="#B5D4F4" font-size="18" dominant-baseline="central">2</text>
+          <rect x="346" y="40" width="95" height="48" rx="10" fill="#0C447C" stroke="#85B7EB" stroke-width="1"/>
+          <text x="393" y="64" text-anchor="middle" fill="#B5D4F4" font-size="18" dominant-baseline="central">3</text>
+          <rect x="448" y="40" width="95" height="48" rx="10" fill="#0C447C" stroke="#85B7EB" stroke-width="1"/>
+          <text x="495" y="64" text-anchor="middle" fill="#B5D4F4" font-size="18" dominant-baseline="central">4</text>
+          <rect x="550" y="40" width="95" height="48" rx="10" fill="none" stroke="#9aa3b2" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="597" y="64" text-anchor="middle" fill="#9aa3b2" font-size="18" dominant-baseline="central">5</text>
+          <text x="340" y="115" text-anchor="middle" fill="#9aa3b2" font-size="13">实心是取到的，虚线 5 不取——这就是「左闭右开」</text>
+        </g>
+      </svg>
+      <div class="cap">range(5) 只取实心的 5 个，末尾 5 是开区间</div>
+    </div>
+    <p>range 可以带 1 个、2 个、3 个参数：</p>
+    <table>
+      <tr><th>写法</th><th>含义</th><th>结果</th></tr>
+      <tr><td><code>range(5)</code></td><td>0 到 5（不含 5）</td><td><code>0 1 2 3 4</code></td></tr>
+      <tr><td><code>range(1, 6)</code></td><td>从 1 到 6（不含 6）</td><td><code>1 2 3 4 5</code></td></tr>
+      <tr><td><code>range(1, 10, 2)</code></td><td>从 1 到 10，步长 2</td><td><code>1 3 5 7 9</code></td></tr>
+    </table>
+
+    <h2 id="break"><span class="no">4</span>break 和 continue：循环里的两个「开关」</h2>
+    <p>有时候想提前结束循环，或跳过某一次。它们各司其职：</p>
+    <table>
+      <tr><th>关键字</th><th>作用</th></tr>
+      <tr><td><code>break</code></td><td>立刻<strong>结束整个循环</strong>，跳出</td></tr>
+      <tr><td><code>continue</code></td><td><strong>跳过本次</strong>，直接进入下一次循环</td></tr>
+    </table>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>for i in range(1, 100):
+    if i > 5:
+        break
+    print(i)
+# 输出：1 2 3 4 5，然后循环提前结束</code></pre>
+    </div>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>for i in range(1, 6):
+    if i == 3:
+        continue
+    print(i)
+# 输出：1 2 4 5，3 被跳过了</code></pre>
+    </div>
+    <div class="tip"><b>记法：</b>break = 「打破」整个循环；continue = 「继续」，只是跳过当前这一次。</div>
+
+    <h2 id="sum"><span class="no">5</span>累加器模式：循环最经典的用法</h2>
+    <p>求 1 到 100 的和，是每个初学者必写的程序。套路是：先准备一个装结果的变量 <code>total = 0</code>，然后循环里不断往里加：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>total = 0
+for i in range(1, 101):
+    total = total + i
+print(total)      # 5050</code></pre>
+    </div>
+    <p>这个「先初始化 + 循环累加 + 最后输出」的模式叫<strong>累加器</strong>，以后统计、求和、计数全用它。换个说法就是「拿一个空篮子，循环往里装东西」。</p>
+
+    <h2 id="nest"><span class="no">6</span>嵌套循环：循环里套循环</h2>
+    <p>经典例子是打印九九乘法表——外层循环控制行，内层循环控制每行的列：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>for i in range(1, 10):
+    for j in range(1, i + 1):
+        print(j, "×", i, "=", i * j, end="  ")
+    print()   # 一行打完，换行</code></pre>
+    </div>
+    <p>关键点：内层的 <code>range(1, i + 1)</code> 会随外层 i 变化，所以每行的个数不同；<code>print()</code> 不带内容就是单纯换行。</p>
+
+    <h2 id="quiz"><span class="no">7</span>课堂练习</h2>
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>1. <code>for i in range(5)</code> 会循环几次？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">4 次</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">5 次</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">6 次</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>range(5) 生成 0,1,2,3,4 共 <strong>5 个</strong>数，循环 5 次。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>2. <code>range(1, 5)</code> 包含哪些数？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">1, 2, 3, 4, 5</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">1, 2, 3, 4</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">0, 1, 2, 3, 4</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>range 是「左闭右开」，从 1 开始，到 5 结束但不含 5，所以是 <code>1, 2, 3, 4</code>。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>3. break 和 continue 的区别是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">没有区别</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">break 跳过本次，continue 结束循环</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">break 结束循环，continue 跳过本次</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>break 直接<strong>终止整个循环</strong>；continue 只是<strong>跳过当前这一次</strong>，继续下一次。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>4. 下面这段代码会怎样？</div>
+      <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+        <pre><code>i = 1
+while i > 0:
+    print(i)
+    i = i + 1</code></pre></div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">打印 1 就停</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">无限循环（死循环）</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">报错</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>i 从 1 开始一直 +1，永远大于 0，条件永远成立，会<strong>死循环</strong>不停打印。写 while 一定要保证条件最终能变成 False。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">手写</span>5. 写程序：求 1 到 100 之间所有偶数的和。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)">显示答案</button>
+      <div class="answer hidden">
+        <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <pre><code>total = 0
+for i in range(2, 101, 2):
+    total = total + i
+print(total)      # 2550</code></pre></div>
+        <div class="exp"><b>要点：</b>用步长 2 直接取偶数（2,4,6…100）最简洁。也可以 <code>for i in range(1,101): if i % 2 == 0: total += i</code>，用取余判断偶数，两种都对。</div>
+      </div>
+    </div>
+
+    <footer>
+      第三课 · 完。下一课：字符串进阶（索引、切片、常用方法），字符串是处理文本的地基。<br>
+      有卡住的随时喊我。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第四课 · 字符串进阶</title>
+<style>
+  :root { --accent: #5B8DEF; --accent-2: #47C6A0; --warn: #E8B04B; --danger: #E26D5A; --radius: 14px; --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace; }
+  html[data-theme="dark"] { --bg:#0e1116; --surface:#171b24; --surface-2:#1e2430; --text:#e7eaf0; --muted:#9aa3b2; --border:#2a3140; --code-bg:#0a0d12; --code-text:#d5dbe6; }
+  html[data-theme="light"] { --bg:#f5f7fa; --surface:#fff; --surface-2:#eef1f6; --text:#1c2333; --muted:#5b6474; --border:#dfe4ec; --code-bg:#1e2533; --code-text:#e7eaf0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 250px; flex-shrink: 0; padding: 28px 18px; background: var(--surface); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; } .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s; }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+  h2 { font-size: 23px; font-weight: 600; margin: 56px 0 6px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
+  h2 .no { color: var(--accent); margin-right: 10px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; }
+  .muted { color: var(--muted); } strong { font-weight: 600; }
+  .tip, .warn, .key { border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px; border: 1px solid; border-left-width: 4px; }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.7; border: 1px solid var(--border); }
+  .copy-btn { position: absolute; top: 10px; right: 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; } .copy-btn:hover { color: var(--text); }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  .figure { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center; }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 15px; transition: .12s; font-family: inherit; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); } .exp.hidden { display: none; }
+  .reveal-btn { background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; } .answer { margin-top: 14px; }
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  @media (max-width: 800px) { .sidebar { display: none; } .main { padding: 24px 20px 100px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">Python <span>手把手</span></div>
+    <div class="logo-sub">第四课 · 字符串</div>
+    <div class="toc-title">目录</div>
+    <nav class="toc" id="toc">
+      <a href="#index">1. 索引</a>
+      <a href="#slice">2. 切片</a>
+      <a href="#method">3. 常用方法</a>
+      <a href="#fstr">4. f-string 格式化</a>
+      <a href="#loop">5. 遍历字符串</a>
+      <a href="#immut">6. 不可变性</a>
+      <a href="#quiz">7. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+    </div>
+
+    <div class="kicker">LESSON 04</div>
+    <h1>字符串进阶：取字符、切片段、改格式</h1>
+    <p class="lead">处理文本是编程的日常。这一课教你像「拿筷子夹菜」一样，精确地取出字符串里的任意一部分。</p>
+
+    <h2 id="index"><span class="no">1</span>索引：字符串里的门牌号</h2>
+    <p>字符串里每个字符都有「门牌号」，叫<strong>索引</strong>。规则两条：<strong>从 0 开始数</strong>；也可以用<strong>负数从右往左数</strong>。</p>
+    <div class="figure">
+      <svg viewBox="0 0 680 160" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>字符串索引</title>
+        <desc>Python 六个字符的正索引和负索引</desc>
+        <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <text x="40" y="28" fill="#9aa3b2" font-size="13">正索引</text>
+          <text x="40" y="130" fill="#9aa3b2" font-size="13">负索引</text>
+          <rect x="40" y="42" width="95" height="48" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="87" y="66" text-anchor="middle" fill="#e7eaf0" font-size="20" dominant-baseline="central">P</text>
+          <rect x="142" y="42" width="95" height="48" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="189" y="66" text-anchor="middle" fill="#e7eaf0" font-size="20" dominant-baseline="central">y</text>
+          <rect x="244" y="42" width="95" height="48" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="291" y="66" text-anchor="middle" fill="#e7eaf0" font-size="20" dominant-baseline="central">t</text>
+          <rect x="346" y="42" width="95" height="48" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="393" y="66" text-anchor="middle" fill="#e7eaf0" font-size="20" dominant-baseline="central">h</text>
+          <rect x="448" y="42" width="95" height="48" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="495" y="66" text-anchor="middle" fill="#e7eaf0" font-size="20" dominant-baseline="central">o</text>
+          <rect x="550" y="42" width="95" height="48" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="1"/>
+          <text x="597" y="66" text-anchor="middle" fill="#e7eaf0" font-size="20" dominant-baseline="central">n</text>
+          <g fill="#47C6A0" font-size="14">
+            <text x="87" y="102" text-anchor="middle">0</text>
+            <text x="189" y="102" text-anchor="middle">1</text>
+            <text x="291" y="102" text-anchor="middle">2</text>
+            <text x="393" y="102" text-anchor="middle">3</text>
+            <text x="495" y="102" text-anchor="middle">4</text>
+            <text x="597" y="102" text-anchor="middle">5</text>
+          </g>
+          <g fill="#E8B04B" font-size="14">
+            <text x="87" y="146" text-anchor="middle">-6</text>
+            <text x="189" y="146" text-anchor="middle">-5</text>
+            <text x="291" y="146" text-anchor="middle">-4</text>
+            <text x="393" y="146" text-anchor="middle">-3</text>
+            <text x="495" y="146" text-anchor="middle">-2</text>
+            <text x="597" y="146" text-anchor="middle">-1</text>
+          </g>
+        </g>
+      </svg>
+      <div class="cap">正索引从左数（0 起），负索引从右数（-1 起）</div>
+    </div>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>s = "Python"
+print(s[0])     # P
+print(s[2])     # t
+print(s[-1])    # n（最后一个）
+print(s[-6])    # P（第一个）</code></pre>
+    </div>
+
+    <h2 id="slice"><span class="no">2</span>切片：切出一段子串</h2>
+    <p>想取「一部分」而不是单个字符，用切片，格式 <code>[起点:终点:步长]</code>。记住：<strong>起点包含，终点不包含</strong>。</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>s = "Python"
+print(s[0:3])    # Pyt  （取索引 0,1,2）
+print(s[1:4])    # yth
+print(s[:3])     # Pyt  （省略起点 = 从头）
+print(s[3:])     # hon  （省略终点 = 到结尾）
+print(s[::2])    # Pto  （步长 2，隔一个取一个）
+print(s[::-1])   # nohtyP（步长 -1，倒过来）</code></pre>
+    </div>
+    <div class="key"><b>高频考点：</b><code>s[::-1]</code> 是<strong>反转字符串</strong>的经典写法，考试和面试都爱考，务必记住。</div>
+
+    <h2 id="method"><span class="no">3</span>常用方法：字符串自带的小工具</h2>
+    <p>字符串有很多「点出来的」方法，用来清洗、改大小写、查找替换。常用的背这几个就够：</p>
+    <table>
+      <tr><th>方法</th><th>作用</th><th>例子</th></tr>
+      <tr><td><code>upper()</code> / <code>lower()</code></td><td>全大写 / 全小写</td><td><code>"Hi".upper()</code> → <code>"HI"</code></td></tr>
+      <tr><td><code>strip()</code></td><td>去掉两端空格</td><td><code>" a ".strip()</code> → <code>"a"</code></td></tr>
+      <tr><td><code>split()</code></td><td>按分隔符拆成列表</td><td><code>"a,b".split(",")</code> → <code>["a","b"]</code></td></tr>
+      <tr><td><code>replace()</code></td><td>替换</td><td><code>"hi".replace("i","e")</code> → <code>"he"</code></td></tr>
+      <tr><td><code>find()</code></td><td>查找位置，找不到返回 -1</td><td><code>"abc".find("b")</code> → <code>1</code></td></tr>
+    </table>
+    <div class="tip"><b>注意：</b>这些方法都<strong>返回新字符串</strong>，不会改动原来的（因为字符串不可变，见第 6 节）。所以要 <code>s = s.upper()</code> 重新接住结果。</div>
+
+    <h2 id="fstr"><span class="no">4</span>f-string：拼字符串的优雅姿势</h2>
+    <p>想把变量塞进一句话里，别再用 <code>+</code> 硬拼了，用 f-string——在字符串前加 <code>f</code>，变量用花括号 <code>{}</code> 包起来：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>name = "一涵"
+age = 20
+print(f"我叫{name}，今年{age}岁")
+# 我叫一涵，今年20岁</code></pre>
+    </div>
+    <p>对比一下老写法，高下立判：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>print("我叫" + name + "，今年" + str(age) + "岁")   # 又啰嗦又要转类型
+print(f"我叫{name}，今年{age}岁")                  # 清爽</code></pre>
+    </div>
+
+    <h2 id="loop"><span class="no">5</span>遍历字符串：逐个字符过一遍</h2>
+    <p>字符串可以直接放进 for 循环，逐个取出每个字符：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>for ch in "Python":
+    print(ch)
+# 逐行打印 P y t h o n</code></pre>
+    </div>
+
+    <h2 id="immut"><span class="no">6</span>字符串不可变：改不了，只能重新贴标签</h2>
+    <p>字符串一旦创建，里面的字符<strong>不能修改</strong>。想改，只能重新赋一个新的字符串：</p>
+    <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+      <pre><code>s = "abc"
+# s[0] = "A"    # 报错！TypeError
+s = "Abc"       # 正确：重新赋值整个字符串</code></pre>
+    </div>
+    <div class="warn"><b>和列表的关键区别：</b>字符串不可变，而下一课要学的<strong>列表是可变的</strong>（能直接改里面的元素）。这是考试常考的点，先记住这个区别。</div>
+
+    <h2 id="quiz"><span class="no">7</span>课堂练习</h2>
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>1. <code>"Python"[0]</code> 的值是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">"P"</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"y"</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"n"</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>索引从 0 开始，第 0 个字符是 P。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>2. <code>"Python"[2:5]</code> 的值是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"ytho"</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">"tho"</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"th"</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>切片 [2:5] 取索引 2、3、4，即 t、h、o，结果 "tho"。终点索引 5 不包含。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>3. 下面哪句是对的？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">s = "abc"; s[0] = "A" 可以改第一个字符</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">字符串不可变，只能重新赋值</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">字符串和列表都能直接改元素</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b>字符串<strong>不可变</strong>，<code>s[0] = "A"</code> 会报 TypeError。想改只能 <code>s = "Abc"</code> 重新赋值。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">选择</span>4. <code>"hello".upper()</code> 的结果是？</div>
+      <div class="opts" data-quiz>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"Hello"</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)">"HELLO"</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)">"hello"</button>
+      </div>
+      <div class="exp hidden"><b>解析：</b><code>upper()</code> 把字母全转大写，结果是 "HELLO"。</div>
+    </div>
+
+    <div class="quiz">
+      <div class="q"><span class="tag">手写</span>5. 写程序：输入一个字符串，把它倒序输出。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)">显示答案</button>
+      <div class="answer hidden">
+        <div class="code-wrap"><button class="copy-btn" onclick="copyCode(this)">复制</button>
+          <pre><code>s = input("输入字符串：")
+print(s[::-1])</code></pre></div>
+        <div class="exp"><b>要点：</b>切片步长 -1 就是倒序，<code>s[::-1]</code> 一行搞定。</div>
+      </div>
+    </div>
+
+    <footer>
+      第四课 · 完。下一课：列表 list，Python 最常用的容器，装数据的主力。<br>
+      卡住了随时喊我。
+    </footer>
+  </main>
+</div>
+<script>
+  function toggleTheme(){var h=document.documentElement;var d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'切换深色':'切换浅色';}
+  function copyCode(b){var c=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(c).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制';},1200);});}
+  function checkOpt(b){var w=b.parentElement;var os=w.querySelectorAll('.opt');os.forEach(function(o){o.disabled=true;});if(b.getAttribute('data-ok')==='true'){b.classList.add('right');}else{b.classList.add('wrong');os.forEach(function(o){if(o.getAttribute('data-ok')==='true')o.classList.add('right');});}w.parentElement.querySelector('.exp').classList.remove('hidden');}
+  function toggleAnswer(b){var a=b.parentElement.querySelector('.answer');a.classList.toggle('hidden');b.textContent=a.classList.contains('hidden')?'显示答案':'收起答案';}
+  var tl=document.querySelectorAll('.toc a');var ss=Array.from(tl).map(function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){var p=window.scrollY+100;var c=ss[0];ss.forEach(function(s){if(s.offsetTop<=p)c=s;});tl.forEach(function(a){a.classList.remove('active');});var l=document.querySelector('.toc a[href="#'+c.id+'"]');if(l)l.classList.add('active');});
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>E2-1 文字设置和背景设置</title>
+    <style>
+        #bg1 {
+            background-color: #3b6db6;
+            color: #fff;
+            margin-bottom: 20px;
+            width: 672px;
+            border: 3px solid red;
+            position: relative;
+            z-index: 1;
+        }
+
+        #heda {
+            color: #ececbd;
+            font-size: 25px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px #dfd584;
+        }
+
+        #bg2{
+            background-image: url("../img/heda_door.jpg");
+            background-repeat: no-repeat;
+            border: 2px solid #b7b5fa;
+            color: red;
+            font-weight: bold;
+            font-style: italic;
+            font-family: 华文楷体;
+            font-size: 19px;
+            width: 636px;
+            padding: 20px;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .watermark {
+            position: fixed;
+            top: 20%;
+            left: 200px;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            font-family: "SimSun", "宋体";
+            font-size: 100px;
+            font-weight: bold;
+            color: red;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+<div id="bg1">
+    <div id="heda">河大概况</div>
+    <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        河南大学是一所办学历史悠久、学科门类齐全、专业特色鲜明、文化底蕴深厚的国家"双一流"建设高校。
+        河南大学创立于1912年，始名河南留学欧美预备学校，首任校长为林伯襄先生，校园选建于河南贡院旧址之上。
+        后历经中州大学、国立开封中山大学（又称国立第五中山大学）、省立河南大学等阶段，1942年升格为国立河南大学。
+        1952年院系调整，部分院系或独立建校，或并入兄弟高校，校本部更名为河南师范学院。后又经开封师范学院、
+        河南师范大学等阶段，1984年恢复河南大学校名。2008年10月，学校进入省部共建高校行列。
+        2017年9月，学校入选首批国家"双一流"建设高校。2022年2月，学校再次入选国家"双一流"建设高校。
+        110年来，学校恪守"明德新民，止于至善"的校训，形成"团结、勤奋、严谨、朴实"的校风和以..
+    </p>
+</div>
+<br>
+<div id="bg2">
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    软件学院（河南大学鲲鹏产业创新学院）是国家示范性软件学院联盟成员单位，
+    信息技术新工科产学研联盟首批会员单位，2020 年度获批河南省特色化示范性软件学院，
+    河南省鲲鹏产业学院建设高校。学院设有软件工程系、网络工程系和公共计算机教学中心，
+    拥有"河南省智能数据处理工程研究中心"、"河南省现代网络技术实验教学示范中心"、
+    "河南省智能网络理论与关键技术国际联合实验室"等省级科研教学平台、"河南省高等学校学科（软件工程）引智基地"、
+    "河南省本科高校大学生校外实践教育基地"和"河南省高校优秀基层教学组织"称号。
+    目前，学院独立承建软件工程和网络工程两个本科专业，软件工程专业为国家一流本科专业，
+    网络工程专业为河南省一流本科专业。同时，拥有"软件工程技术"二级博士学位授权点，
+    电子信息专业具有硕士学位授予权，建有软件工程博士后科研流动站。
+</div>
+</body>
+</html>

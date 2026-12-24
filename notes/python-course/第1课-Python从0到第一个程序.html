@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-node-id="Wc1ojBDRSL9J4Ck2GrTCZx">
+<head data-page-node-id="FTW1eGnE7jr2Dqcb2ZyL57">
+<meta charset="UTF-8" data-page-node-id="KRwGlLHnhNNBmTCITTRIfH">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="5guD0MH9jFadIT3nUW0k88">
+<title>Python 第一课 · 从 0 到第一个程序</title>
+<style>
+  :root {
+    --accent: #5B8DEF;
+    --accent-2: #47C6A0;
+    --warn: #E8B04B;
+    --danger: #E26D5A;
+    --radius: 14px;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #0e1116;
+    --surface: #171b24;
+    --surface-2: #1e2430;
+    --text: #e7eaf0;
+    --muted: #9aa3b2;
+    --border: #2a3140;
+    --code-bg: #0a0d12;
+    --code-text: #d5dbe6;
+  }
+  html[data-theme="light"] {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --text: #1c2333;
+    --muted: #5b6474;
+    --border: #dfe4ec;
+    --code-bg: #1e2533;
+    --code-text: #e7eaf0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.75; font-size: 16px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* 侧边栏 */
+  .sidebar {
+    width: 250px; flex-shrink: 0; padding: 28px 18px;
+    background: var(--surface); border-right: 1px solid var(--border);
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .logo { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .logo span { color: var(--accent); }
+  .logo-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+  .toc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .toc a {
+    display: block; padding: 7px 12px; border-radius: 8px;
+    color: var(--muted); font-size: 14px; margin-bottom: 2px; transition: .15s;
+  }
+  .toc a:hover { background: var(--surface-2); color: var(--text); }
+  .toc a.active { background: var(--surface-2); color: var(--accent); font-weight: 500; }
+
+  /* 主内容 */
+  .main { flex: 1; max-width: 860px; padding: 40px 48px 120px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); font-size: 13px; } .back:hover { color: var(--accent); }
+  .theme-btn {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px;
+  }
+
+  .kicker { color: var(--accent); font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 600; line-height: 1.3; margin-bottom: 10px; }
+  .lead { color: var(--muted); font-size: 17px; margin-bottom: 36px; }
+
+  h2 {
+    font-size: 23px; font-weight: 600; margin: 56px 0 6px;
+    padding-top: 20px; border-top: 1px solid var(--border);
+    scroll-margin-top: 24px;
+  }
+  h2 .no { color: var(--accent); margin-right: 10px; font-weight: 600; }
+  h3 { font-size: 18px; font-weight: 600; margin: 30px 0 10px; }
+  p { margin: 14px 0; color: var(--text); }
+  .muted { color: var(--muted); }
+  strong { font-weight: 600; }
+
+  /* 提示框 */
+  .tip, .warn, .key {
+    border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; font-size: 15px;
+    border: 1px solid; border-left-width: 4px;
+  }
+  .tip { background: color-mix(in srgb, var(--accent-2) 12%, transparent); border-color: var(--accent-2); }
+  .warn { background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: var(--warn); }
+  .key { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+  .tip b, .warn b, .key b { display: block; margin-bottom: 2px; }
+
+  /* 代码块 */
+  .code-wrap { position: relative; margin: 18px 0; }
+  pre {
+    background: var(--code-bg); color: var(--code-text);
+    padding: 18px 20px; border-radius: var(--radius); overflow-x: auto;
+    font-family: var(--mono); font-size: 14.5px; line-height: 1.7;
+    border: 1px solid var(--border);
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; opacity: 0; transition: .15s;
+  }
+  .code-wrap:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { color: var(--text); }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; }
+  td code, th code { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+
+  /* 图解容器 */
+  .figure {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; margin: 20px 0; text-align: center;
+  }
+  .figure .cap { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .figure svg { max-width: 100%; height: auto; }
+
+  /* 练习题 */
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin: 20px 0; }
+  .quiz .q { font-weight: 600; margin-bottom: 14px; font-size: 16px; }
+  .quiz .q .tag { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; border-radius: 6px; padding: 1px 8px; margin-right: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    text-align: left; padding: 10px 14px; border-radius: 10px; cursor: pointer;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 15px; transition: .12s; font-family: inherit;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface-2)); border-color: var(--accent-2); }
+  .opt.wrong { background: color-mix(in srgb, var(--danger) 20%, var(--surface-2)); border-color: var(--danger); }
+  .opt:disabled { cursor: default; opacity: .9; }
+  .exp { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14.5px; color: var(--muted); }
+  .exp b { color: var(--text); }
+  .exp.hidden { display: none; }
+
+  .reveal-btn {
+    background: var(--surface-2); color: var(--accent); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit;
+  }
+  .reveal-btn:hover { border-color: var(--accent); }
+  .answer.hidden { display: none; }
+  .answer { margin-top: 14px; }
+
+  footer { margin-top: 70px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 800px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 20px 100px; }
+  }
+</style>
+</head>
+<body data-page-node-id="LN91jcuXA2NkYHdzm5enGt">
+<div class="layout" data-page-node-id="BsnbS8pDjccAbOb9x1qB2i">
+  <aside class="sidebar" data-page-node-id="JkP3vwBtEZPTQtVkODo7F2">
+    <div class="logo" data-page-node-id="UGSNMON3A2SEuvMtXSosTd">Python <span data-page-node-id="P3t5EFQw04EK7JtF1aEBmB">手把手</span></div>
+    <div class="logo-sub" data-page-node-id="FzDPC46fN47aOA7bSrNnAX">第一课 · 入门</div>
+    <div class="toc-title" data-page-node-id="QK2QvcNvfd4EFaYifA9lpk">目录</div>
+    <nav class="toc" id="toc" data-page-node-id="sFlUFneVBKEHOFM0GFSSQd">
+      <a href="#map" data-page-node-id="ARdTBy7xdAl4vA0shkG48S">学习地图</a>
+      <a href="#env" data-page-node-id="8145kC0iQ3at9TNqvHLcRp">1. 装环境</a>
+      <a href="#hello" data-page-node-id="3IvPvCDDilFbtEIIvVREOM">2. 第一个程序</a>
+      <a href="#var" data-page-node-id="009hQGfUCEp7epzy13r9fA">3. 变量</a>
+      <a href="#type" data-page-node-id="hZClOVfL8iyEo8WTQAT2ON">4. 数据类型</a>
+      <a href="#io" data-page-node-id="YRisqoDfZlhWwl1RaRxoIe">5. 输入与输出</a>
+      <a href="#op" data-page-node-id="0TvwvopgdRgHPJ7165BRFN">6. 运算符</a>
+      <a href="#quiz" data-page-node-id="CAkpcDXM8qW4yVNLtKnh89">7. 课堂练习</a>
+    </nav>
+  </aside>
+
+  <main class="main" data-page-node-id="wNGOlEydthSXTKw06bSBVu">
+    <div class="topbar" data-page-node-id="gZAaBVfgm5XzkZqpqSCHOp">
+      <a class="back" href="index.html">← 返回目录</a>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" data-page-node-id="fakfr6GSTjALhHf6yFMZxK">切换浅色</button>
+    </div>
+
+    <div class="kicker" data-page-node-id="x1B3hGrIHdGfrEf914PQiw">LESSON 01</div>
+    <h1 data-page-node-id="AdRGUh53RQomPD9u4TtJPG">从 0 到写出你的第一个程序</h1>
+    <p class="lead" data-page-node-id="3VMKnJFP6hekTVyLOJBdHh">这一课只解决一件事：让你看懂 Python 是怎么「跑」起来的，并且亲手写出、改出、读懂一段代码。全程大白话，配图，边看边做。</p>
+
+    <!-- 学习地图 -->
+    <h2 id="map" data-page-node-id="8lzNf3QGPCyutdip1pWGis"><span class="no" data-page-node-id="TqP4BKaXz8JE6J83EGQVBS">0</span>先看全景：Python 课到底学什么</h2>
+    <p data-page-node-id="VO715JZdzaJRodbhmq1PJS">很多同学学 Python 学着学着就迷路，是因为脑子里没有地图。先把整学期的内容摆出来，你每学一个知识点都知道自己「走到哪了」。</p>
+    <div class="figure" data-page-node-id="WZ2E8KffPUD4ekNVDg5AWQ">
+      <svg viewBox="0 0 680 190" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="4zaZxYqYDr2mP5CDWcjcHW">
+        <title>Python 学习路线图</title>
+        <desc data-page-node-id="tFsbm9cqkHc2ztpQmK1jmQ">从环境搭建到项目实战的七个阶段</desc>
+        <defs data-page-node-id="kselQRHwzEVcCzCp8J1fqq">
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" data-page-node-id="YHI8fFU2VRJVc7OrP6TazL">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="an1eoavfyw9v8tZHa7Hrty"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system, PingFang SC, sans-serif" data-page-node-id="vBOR0HrwVpXJtdp4RUWzGN">
+          <rect x="20" y="30" width="150" height="52" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="0.5" data-page-node-id="sD2M9fTrSHEAsVhTTr8ezU"/>
+          <text x="95" y="50" text-anchor="middle" fill="#5B8DEF" font-size="13" font-weight="600" dominant-baseline="central" data-page-node-id="5URNdROAJQQSnhoTJDObRN">环境 + 语法</text>
+          <text x="95" y="68" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="qGkpOuIXImBFq1IhJSds1Z">本课在这</text>
+
+          <rect x="200" y="30" width="150" height="52" rx="10" fill="#171b24" stroke="#47C6A0" stroke-width="0.5" data-page-node-id="XH3qD2oUENqCEfAqRqmKjZ"/>
+          <text x="275" y="50" text-anchor="middle" fill="#47C6A0" font-size="13" font-weight="600" dominant-baseline="central" data-page-node-id="xzkHB2MtZTgWQ2EABidJbX">流程控制</text>
+          <text x="275" y="68" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="ie45NmmaxHxHeAWHvvSZOt">if / 循环</text>
+
+          <rect x="380" y="30" width="150" height="52" rx="10" fill="#171b24" stroke="#E8B04B" stroke-width="0.5" data-page-node-id="8IEaJC0H7noAK7wMwse2Ta"/>
+          <text x="455" y="50" text-anchor="middle" fill="#E8B04B" font-size="13" font-weight="600" dominant-baseline="central" data-page-node-id="CUecMPJgeORiYuDWXLVoq2">函数</text>
+          <text x="455" y="68" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="Q5TuBLrtBsXp9erxGWNoOM">def / 参数</text>
+
+          <rect x="20" y="118" width="150" height="52" rx="10" fill="#171b24" stroke="#D4537E" stroke-width="0.5" data-page-node-id="uWByLMUTfWu2ugYSo8Eecf"/>
+          <text x="95" y="138" text-anchor="middle" fill="#D4537E" font-size="13" font-weight="600" dominant-baseline="central" data-page-node-id="OFdteZyjZwwmuLFv5VIHIW">数据结构</text>
+          <text x="95" y="156" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="WgnHsmvDKMwUE7hneuyybI">列表 / 字典</text>
+
+          <rect x="200" y="118" width="150" height="52" rx="10" fill="#171b24" stroke="#378ADD" stroke-width="0.5" data-page-node-id="zvn3c1F2Cow5GfSwhftsoK"/>
+          <text x="275" y="138" text-anchor="middle" fill="#378ADD" font-size="13" font-weight="600" dominant-baseline="central" data-page-node-id="ij3dw6qWz2i9sF8t6cxVYQ">面向对象</text>
+          <text x="275" y="156" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="MQDTDsCmr3PmrtSGhPWeoh">class</text>
+
+          <rect x="380" y="118" width="150" height="52" rx="10" fill="#171b24" stroke="#7F77DD" stroke-width="0.5" data-page-node-id="mXaHpL4Kp1Twtq3TxG40oY"/>
+          <text x="455" y="138" text-anchor="middle" fill="#7F77DD" font-size="13" font-weight="600" dominant-baseline="central" data-page-node-id="Rbc5KH9bDDn3w7mAe7n6Q8">常用库</text>
+          <text x="455" y="156" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="dFO1WaGGo5gJdckCdPXHET">文件 / 网络</text>
+
+          <rect x="560" y="118" width="100" height="52" rx="10" fill="#171b24" stroke="#1D9E75" stroke-width="0.5" data-page-node-id="ksEUWbPBHBzaywSUXD1deT"/>
+          <text x="610" y="138" text-anchor="middle" fill="#1D9E75" font-size="13" font-weight="600" dominant-baseline="central" data-page-node-id="bGd48QDlaXguC27Xtg3wQh">项目实战</text>
+          <text x="610" y="156" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="TxwAdDUGil9WJHBqDeZ8tF">综合应用</text>
+
+          <line x1="170" y1="56" x2="200" y2="56" stroke="#5B8DEF" stroke-width="1.5" marker-end="url(#arrow)" data-page-node-id="unR6Qy3iTFUT4BpQiJf4yA"/>
+          <line x1="350" y1="56" x2="380" y2="56" stroke="#47C6A0" stroke-width="1.5" marker-end="url(#arrow)" data-page-node-id="sh0MGHL0MeYPZZZCCkaTCs"/>
+          <path d="M455 82 L455 118" fill="none" stroke="#E8B04B" stroke-width="1.5" marker-end="url(#arrow)" data-page-node-id="GGZ2s3KKajZiPLvKFOSBfe"/>
+          <line x1="170" y1="144" x2="200" y2="144" stroke="#D4537E" stroke-width="1.5" marker-end="url(#arrow)" data-page-node-id="csiLc8oSwNv6jFRCWUSLFp"/>
+          <line x1="350" y1="144" x2="380" y2="144" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)" data-page-node-id="NZelrOiAoUa2jBf9X3Hxyz"/>
+          <line x1="530" y1="144" x2="560" y2="144" stroke="#7F77DD" stroke-width="1.5" marker-end="url(#arrow)" data-page-node-id="E29mcBlH6fLmDVWFM8gAVx"/>
+        </g>
+      </svg>
+      <div class="cap" data-page-node-id="ukKE8Y5KE56JSeI5RC4muJ">本课属于最左下的「环境 + 语法」这一格——它是所有后续内容的地基</div>
+    </div>
+    <p data-page-node-id="88NvpAX4GnozBj1ARvGFir">你只要记住一个核心感觉：<strong data-page-node-id="MMOg2J8ljvyy3SefTT5V8f">Python 就是「用接近人话的方式，指挥电脑干活」</strong>。后面学的 if、循环、函数，全都建立在本课的「变量 + 数据」之上。</p>
+
+    <!-- 装环境 -->
+    <h2 id="env" data-page-node-id="tYajeRSzjio7Po3ao5qG9i"><span class="no" data-page-node-id="fgbN5R3LWqYGRJHvjX7XWq">1</span>装环境（手把手，一次搞定）</h2>
+    <p data-page-node-id="PE65liPKTNUVaqnZLBfKKz">电脑本身听不懂 Python。你需要装一个「翻译官」——<strong data-page-node-id="0mqP9fsyMJBzM4FwxahQAR">Python 解释器</strong>，它负责把你写的代码翻译成电脑能执行的指令。</p>
+    <h3 data-page-node-id="MsanArEaZDbXKMKbYloRqq">三步装好</h3>
+    <p data-page-node-id="hfscA8lUBzDqyYBVXVx0g7"><strong data-page-node-id="Luy8gw5KKwAk1Gma90R2Kl">第 1 步</strong>：打开官网 <a href="https://www.python.org/downloads/" target="_blank" data-page-node-id="l5a7jYR9PQ9KtsSwaMxgXD">python.org/downloads</a>，点黄色的大按钮 <code data-page-node-id="bFj9NTafjbaG7sGPuChFQp">Download Python 3.x</code>，下载安装包。</p>
+    <p data-page-node-id="9ECg7uCnTvrMDZABO3jyJy"><strong data-page-node-id="rCaKTpQTQA4pDtTxFRfeet">第 2 步</strong>：双击安装包。这里有一个<strong data-page-node-id="1IXMFR2ThYUVsmnOZFGspW">最关键的勾选</strong>，很多人漏掉后会各种报错：</p>
+    <div class="warn" data-page-node-id="t8Y5LVwYuTTLr5INHLqBJi"><b data-page-node-id="woLGPUreNhg8vKFbrPU9dj">必勾：</b>安装窗口最下方有一行「<strong data-page-node-id="i3pI8SvoMI8xCXwdjwZwgs">Add Python to PATH</strong>」，一定要打上勾再点 Install Now！这句话的意思是「告诉电脑翻译官在哪」，不勾的话，后面在命令行敲 python 会提示找不到。</div>
+    <p data-page-node-id="1moHOqmX6BjyeyjfAOarsF"><strong data-page-node-id="CO9hDaEjP6s5YIyvYIt8PM">第 3 步</strong>：验证是否装好。按 <code data-page-node-id="AAKunKdRGWlfGotMu76mYD">Win + R</code>，输入 <code data-page-node-id="wMS6xKpODtd2geLnmGCCEZ">cmd</code> 回车，打开命令行，敲：</p>
+    <div class="code-wrap" data-page-node-id="m4hcHpCES1mSGUSwbaw5aG">
+      <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="yDUKtYCv5Y5upbWsC88wPD">复制</button>
+      <pre data-page-node-id="whpelpDxOI5PrN8VQKnaq8"><code data-page-node-id="bBaj03vKmuzkH9CAEkMBHg">python --version</code></pre>
+    </div>
+    <p data-page-node-id="yDsNE715BAQQYBj0BGVJ1Q">如果显示 <code data-page-node-id="trwvvi4W3bnCj20jgWNlUk">Python 3.12.4</code> 之类的一行字，说明装好了。如果报「不是内部或外部命令」，就是你第 2 步没勾 PATH，回去重装。</p>
+    <h3 data-page-node-id="eT85mTEfD5P4a4SaxN6lVJ">写代码用什么工具</h3>
+    <p data-page-node-id="1zjHETjI7OMHYu6jb4yqb5">刚开始别纠结花哨的编辑器，先用 Python 自带的 <strong data-page-node-id="tsRjZ1Up0Ckrt8Oj4qodri">IDLE</strong>（开始菜单里搜「IDLE」就有），或者装一个 <a href="https://code.visualstudio.com/" target="_blank" data-page-node-id="qL2OWqNDf1bb3rGG1CIPZO">VS Code</a>。本课所有例子，你在 IDLE 里敲一遍就能跑。</p>
+
+    <!-- 第一个程序 -->
+    <h2 id="hello" data-page-node-id="Y2GgSa89vWGrOzSBmZyCCM"><span class="no" data-page-node-id="E65exhnGjFI71oKlTAr7ss">2</span>你的第一个程序</h2>
+    <p data-page-node-id="dQmUOfA1F2o6qgwv0kGvtp">打开 IDLE，敲下这行，回车：</p>
+    <div class="code-wrap" data-page-node-id="EBf7I11RHZOA3ETrq1uAPV">
+      <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="Y7MBIECHOKG4Aj5zgEHXnG">复制</button>
+      <pre data-page-node-id="JGD3GY7P7EMec47QSDWEyZ"><code data-page-node-id="P1oa7bOhyuqon8WXLPh5RB">print("Hello, Python!")</code></pre>
+    </div>
+    <p data-page-node-id="8AVA8HwnFvE6TK6WhmGm0a">屏幕会显示 <code data-page-node-id="dFjlpjs2QKxTYyibhld5OH">Hello, Python!</code>。恭喜，你写出第一个程序了。现在把它拆开看，搞懂每个零件：</p>
+    <div class="figure" data-page-node-id="r8U6HzhnNZCortYLS9YJOD">
+      <svg viewBox="0 0 680 120" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="QfbQTCamXWdnubBV52BbL7">
+        <title>print 函数拆解</title>
+        <desc data-page-node-id="RCPz8vEibbWA7lXkAiQd9z">print 是函数名，括号里是参数，引号里是字符串</desc>
+        <g font-family="Consolas, monospace" font-size="22" data-page-node-id="OqDX4VE2E4a6vUFBvmdsHV">
+          <text x="40" y="55" fill="#5B8DEF" font-weight="600" data-page-node-id="LEYwCP87RMBSgSXzXkjIAc">print</text>
+          <text x="150" y="55" fill="#9aa3b2" data-page-node-id="bXUIeeVb8n7AifEFHEBLmF">(</text>
+          <text x="170" y="55" fill="#E8B04B" data-page-node-id="5GzcLb2WN3blbMI49MRGAU">"Hello, Python!"</text>
+          <text x="610" y="55" fill="#9aa3b2" data-page-node-id="xg41AmILoS9XH1qSARUh4t">)</text>
+        </g>
+        <g font-family="-apple-system, PingFang SC, sans-serif" font-size="13" data-page-node-id="tlJGjWTg3AACGtYvocQshd">
+          <text x="60" y="90" fill="#5B8DEF" data-page-node-id="5JpRn4wYJDI68MIwb80iVW">函数名：一个「命令」</text>
+          <text x="260" y="90" fill="#E8B04B" data-page-node-id="UPirqmGRIo1ezAvotIJzFu">字符串：要显示的内容</text>
+          <text x="470" y="90" fill="#9aa3b2" data-page-node-id="aZDBt9Vj2mDc7lcOzg6lv9">括号：装参数的容器</text>
+        </g>
+      </svg>
+      <div class="cap" data-page-node-id="WHGxazqXIOlnkDTcI8azNo">一行 print 的解剖图</div>
+    </div>
+    <ul style="margin:14px 0 14px 22px;" data-page-node-id="sksXeTpMl5ddZPOYZGYjb3">
+      <li data-page-node-id="YL5CcsSti8v6PFmHLiUMVH"><code data-page-node-id="7v6GOkdMFbaTDFtyifJ86C">print</code> 是一个<strong data-page-node-id="3zXsR6alSEMyNJOwwErhlA">函数</strong>，可以理解成一个「命令」，它的任务是「把东西打印到屏幕上」。</li>
+      <li data-page-node-id="BxcDoQSiyuYsEaLTowBDrT">一对<strong data-page-node-id="cFr5N9OXBDDzf5OpsIt3P2">圆括号</strong> <code data-page-node-id="FVntChAheSTLlTIRwxBDeJ">()</code> 是函数的「嘴巴」，你喂给它的东西写在里面。</li>
+      <li data-page-node-id="PFwcqBUYaE3fjFLbQ0XLDU">喂进去的 <code data-page-node-id="ILhjwjAwxuY0XEsOBb1uuB">"Hello, Python!"</code> 是一段<strong data-page-node-id="C1Prvp1MiZxt1OE0C9PVzm">文本</strong>，在编程里叫<strong data-page-node-id="5Ou1quATHWRnmU1lO6Lj4W">字符串</strong>，必须用引号包起来。</li>
+    </ul>
+    <div class="tip" data-page-node-id="959YQIWgF5w1I7eFCqYS0x"><b data-page-node-id="HkhFUiZcnItFUZpZ2Fhqcl">大白话：</b>print 是一台「复读机」，你往括号里塞什么，它就在屏幕原样喊什么。</div>
+
+    <!-- 变量 -->
+    <h2 id="var" data-page-node-id="jg8eBwOyGGp7Fic4cJgJ7Z"><span class="no" data-page-node-id="1HNtn5m9WHR31XufG4b9qM">3</span>变量：给数据贴标签</h2>
+    <p data-page-node-id="FgeV2C2xOQ7nKU0LFmzlCM">如果每次都要把内容写死在 print 里，程序会很笨。我们想要一个「能记住东西」的盒子，这个盒子就是<strong data-page-node-id="HzgFLiAhkO0iINQXLBx5xu">变量</strong>。</p>
+    <div class="figure" data-page-node-id="9NSfUWVueC50OVrMO0O1T7">
+      <svg viewBox="0 0 680 230" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="LeCsELXIlYG4i2KQXFiQEB">
+        <title>变量就是贴标签</title>
+        <desc data-page-node-id="USVVwuwNolaPUk7vo6Duhw">name 标签贴在字符串一涵上，age 标签贴在数字 20 上</desc>
+        <g font-family="-apple-system, PingFang SC, sans-serif" data-page-node-id="x1AmR2Tp2sByCmNrJvIjHm">
+          <rect x="40" y="40" width="250" height="120" rx="12" fill="#171b24" stroke="#5B8DEF" stroke-width="0.5" data-page-node-id="tcbqS5QvlyQm9fR75rkeHY"/>
+          <rect x="70" y="70" width="70" height="34" rx="6" fill="#5B8DEF" data-page-node-id="Y0l8KcMrJWRbkSjanEfx5c"/>
+          <text x="105" y="87" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600" dominant-baseline="central" data-page-node-id="f8gWLpS43OMBAIxDwv8GW9">name</text>
+          <text x="160" y="88" fill="#e7eaf0" font-size="20" dominant-baseline="central" data-page-node-id="5fro8Vnwx9TzGoZrTrQWN1">=  "一涵"</text>
+
+          <rect x="390" y="40" width="250" height="120" rx="12" fill="#171b24" stroke="#47C6A0" stroke-width="0.5" data-page-node-id="sj5MEhAfUqrpHlJsIN0uv5"/>
+          <rect x="420" y="70" width="70" height="34" rx="6" fill="#47C6A0" data-page-node-id="Zxc8qfOpD3jAb2kaC68FxQ"/>
+          <text x="455" y="87" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600" dominant-baseline="central" data-page-node-id="fC0c17zZO8gLI9hNqDYshK">age</text>
+          <text x="510" y="88" fill="#e7eaf0" font-size="20" dominant-baseline="central" data-page-node-id="1VRwIs7691DcF5Bq0WOfvj">=  20</text>
+        </g>
+        <g font-family="-apple-system, PingFang SC, sans-serif" font-size="13" data-page-node-id="Wz5MbDG9hIj4ZX65DNAD0t">
+          <text x="165" y="200" text-anchor="middle" fill="#9aa3b2" data-page-node-id="RowxJwTZgKKeEfQEzzrh2t">标签 name 贴在「一涵」上</text>
+          <text x="515" y="200" text-anchor="middle" fill="#9aa3b2" data-page-node-id="roMH61UDfqljgYznCmEleq">标签 age 贴在数字 20 上</text>
+        </g>
+      </svg>
+      <div class="cap" data-page-node-id="Md4DqFaQAAv6P3QntvvEg0">变量 = 往数据上贴一个名字标签</div>
+    </div>
+    <p data-page-node-id="5A1RXBtRwohEdl74ly0cem">代码长这样：</p>
+    <div class="code-wrap" data-page-node-id="Ltfl1PlTOm2hhMg97tFE9u">
+      <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="NSveyIMnimTFa5lSqem563">复制</button>
+      <pre data-page-node-id="5mrvcMonoBLDJXqWvPmAoJ"><code data-page-node-id="uYlt28OkXndd1ZhwQQiiWp">name = "一涵"
+age = 20
+height = 1.8
+
+print(name)
+print(age)
+print(height)</code></pre>
+    </div>
+    <p data-page-node-id="TdP4ZaSTpsLUXYqx3jTgWN">关键点：</p>
+    <ul style="margin:14px 0 14px 22px;" data-page-node-id="uQWppDm2IHxQmEH04QG3gV">
+      <li data-page-node-id="2ONjl48pKxe2VReNFqSmg0"><code data-page-node-id="UFOtPddnOMQGVN4UcEzNlQ">=</code> 叫<strong data-page-node-id="Bw8EPcrSq7GsdX3xSST1BW">赋值号</strong>，它的动作是「把右边的数据，贴到左边的标签上」。读作「把…赋给…」。</li>
+      <li data-page-node-id="FGGnutMDGnalARqi2qIDHE">标签在左，数据在右，顺序不能反。<code data-page-node-id="AoBagQlfhnjm3QF3zYAIr9">20 = age</code> 是错的。</li>
+      <li data-page-node-id="lCXnkTaFJuwS3HCwiqsBRN">同一个标签可以重新贴，新数据会<strong data-page-node-id="qdMySxXSFdOlAhBAFdC857">覆盖</strong>旧数据。</li>
+    </ul>
+    <h3 data-page-node-id="zjKO12ixAhNhBF6YNXMWa4">命名规则（考试常考）</h3>
+    <table data-page-node-id="lXj6IfSyGEGpJko8hNq2fg">
+      <tr data-page-node-id="pJJCvB8LTRQHYwxbcTR8KQ"><th data-page-node-id="CmYJyJo2p9xWtldCCbzQol">规则</th><th data-page-node-id="ZHNM2fZVLjsXNqZ0jrVHtP">正确例子</th><th data-page-node-id="CAfOdpBTNWR2ECvklU0i33">错误例子</th></tr>
+      <tr data-page-node-id="kI6EDGUDGRoXLoebZrHzcX"><td data-page-node-id="DqcHX64gHKKFJ0zPYQDVO9">字母、数字、下划线，且不能以数字开头</td><td data-page-node-id="PKNoYKfspXwCcmtLEivj5Q"><code data-page-node-id="pRU3cB8tTil3Sh5XLBvP91">age</code> <code data-page-node-id="OjgQPJprG3zxUA2Hm9rDHN">my_name</code> <code data-page-node-id="kYPjmTcEB69KWBWZPgDltD">score2</code></td><td data-page-node-id="9cMRN735lFXEiGzMD7jjTt"><code data-page-node-id="WNH7xwonfhbbuLCNgBk2Gn">2name</code> <code data-page-node-id="M3kBCiI6A4d98884F8Hvkl">my-name</code></td></tr>
+      <tr data-page-node-id="C3CCme2ed3v884RG2EKqYr"><td data-page-node-id="EtWDU0KRrPmb6nOgcAZH2H">区分大小写</td><td data-page-node-id="AgdAu8VTAHzHgCOyJayRur"><code data-page-node-id="AcnlRUEkxTM6MEENJlGNQr">Name</code> 和 <code data-page-node-id="bJFRFZTWjJxepN6QkCnDb7">name</code> 是两个变量</td><td data-page-node-id="6Tn9kuehw4X2rKrrbRIIGS">—</td></tr>
+      <tr data-page-node-id="TgJFbbQ4FvahjDaoFrxeVt"><td data-page-node-id="LFzff9tADrIVWFDjJZyINk">不能用 Python 关键字</td><td data-page-node-id="0EsrHjlGosLW7kCT2ZrAfZ">—</td><td data-page-node-id="UnP5SL3GFQxIYhTREaKkE1"><code data-page-node-id="72il0LXitkNSCs6uIduYqN">if</code> <code data-page-node-id="uNJVCabXOCRoTxnMhe8Lrc">for</code> <code data-page-node-id="z7kKpcExYBDmK6qQxSwUK5">class</code></td></tr>
+    </table>
+    <div class="key" data-page-node-id="8dtxkSiQTxHI2Gib0CMzB6"><b data-page-node-id="6DmDLvzSmkG1C9HDu71OSG">顺手埋个伏笔：</b><code data-page-node-id="urdN62G6YZ9yDoDNNfoOrY">=</code> 是「赋值」，而 <code data-page-node-id="sLjMWTgZ02oGTqJomDyWdF">==</code>（两个等号）是「判断相等」。这俩最容易混，后面学 if 会用到，先有个印象。</div>
+
+    <!-- 数据类型 -->
+    <h2 id="type" data-page-node-id="ImCf3cQK5DOrNHUARMwSF8"><span class="no" data-page-node-id="ZENUmGEmQ46XhCEF8D8s98">4</span>数据类型：四种基本「料」</h2>
+    <p data-page-node-id="8mD5xQnPAhRRO62G6XVVJ3">数据是有「品种」的。同样是 <code data-page-node-id="tOvcvfAdt1knumu4yUbdZ1">20</code>，作为数字可以算加法，作为文本 <code data-page-node-id="XGQ94egY1I0Mbt3EzaLdO5">"20"</code> 就不能算。Python 最常用的四种：</p>
+    <table data-page-node-id="bgi3AmmVCF1cUiXqgRqErA">
+      <tr data-page-node-id="u7HNTDIdB3EZ3tuhvgxrqw"><th data-page-node-id="RVROErsOwt9lFhKgArZy1i">类型</th><th data-page-node-id="0AY90w9Gp1bBET4QOQ10qP">中文</th><th data-page-node-id="HxPp73JNTHNPRrbx2z8dvO">例子</th><th data-page-node-id="rU0Dn2WcCXN30DpDqBjVP3">用途</th></tr>
+      <tr data-page-node-id="eJsCXWtMjXuzgveHRCxYcr"><td data-page-node-id="xRgcwCUHcb1iubPZjvrY8D"><code data-page-node-id="DgA35rWziLD4cskeuGXusd">int</code></td><td data-page-node-id="YC4nJ9axMFcS2iyNcuNEK8">整数</td><td data-page-node-id="gjLoKH6Avt0YJSuwibBWFa"><code data-page-node-id="kzxzKKvzQuuwuJIbuYvrmq">10</code> <code data-page-node-id="RalmdQT6JQUxEVboE1Q9dz">-3</code></td><td data-page-node-id="rpz9tvcYned3Xi5CNE34pE">计数、年龄、数量</td></tr>
+      <tr data-page-node-id="djDd1TrlgFqBe3RuBNC8WD"><td data-page-node-id="RkHToysWCQpK4XSgZWzJAd"><code data-page-node-id="o03uvEhhBwSZNITk2GqtMF">float</code></td><td data-page-node-id="IGPrEFpCMbMspCYrrDz2Dd">浮点数（小数）</td><td data-page-node-id="4zzPgr1qvuwRpZNeXF9eKv"><code data-page-node-id="3xUQdYgoHCOYwVpKHBtgSr">3.14</code> <code data-page-node-id="1Q75K24a8HrC40cvFm6YPQ">-0.5</code></td><td data-page-node-id="gtqSkhyYncqFoX256lRNNm">价格、身高、分数</td></tr>
+      <tr data-page-node-id="5YFNGnFE89sbU12AWc5GEg"><td data-page-node-id="m6r5loNTZDIULd6VFBbRR7"><code data-page-node-id="f2CsMrHFYOT5ZJGYwHC3qh">str</code></td><td data-page-node-id="ErzwHa8WN167oVmIWg1M5w">字符串（文本）</td><td data-page-node-id="GlHqA7yggC4ds8PIWNiE1B"><code data-page-node-id="UHILF3Kw8C8kQCfZ9F2pv7">"hello"</code> <code data-page-node-id="oKFSKG1NSUwoYlSO8sQVoi">"一涵"</code></td><td data-page-node-id="dGjc75P00ViGlCh7pDCb4J">名字、文字、任何文本</td></tr>
+      <tr data-page-node-id="6zpFW9yFvFHWmbaYkkGDJi"><td data-page-node-id="A4GrvEak4ccqCfnLOGerpg"><code data-page-node-id="8L8gr4ZdVGBgvHsdZvrY4h">bool</code></td><td data-page-node-id="DC4R8Pw7IH8BDLRVZN3qyg">布尔（真假）</td><td data-page-node-id="Qz7AkuqN5BVq8elR7qfXHd"><code data-page-node-id="zUFGNgHGXKiNNT0pZsiBFY">True</code> <code data-page-node-id="39fctCSU8xMjPbYBk0rKfO">False</code></td><td data-page-node-id="1WoHXHGtjoCitrBT0QWHur">判断对错、开关</td></tr>
+    </table>
+    <p data-page-node-id="phFC4HbycpUYpHWHKsEtgA">用 <code data-page-node-id="YfcZjDcErfimyj9micMFho">type()</code> 可以查一个数据是什么类型：</p>
+    <div class="code-wrap" data-page-node-id="zuKHvZHJt6Zwsh1R39B4By">
+      <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="sFt5tsEUy7k0kMOfPXrnHK">复制</button>
+      <pre data-page-node-id="viHHFgyGdmAsmZMpNxnPb4"><code data-page-node-id="qNyF6fJuSmenKxhN2zGIJX">print(type(10))      # int
+print(type(3.14))    # float
+print(type("hi"))    # str
+print(type(True))    # bool</code></pre>
+    </div>
+    <div class="tip" data-page-node-id="At5ny0eZQjxSC0KvuhbzDf"><b data-page-node-id="lyUxnrwteIT8QE0HafF1xa">大白话记法：</b>带引号的就是<strong data-page-node-id="Y16r4n9mnj15bQperKSqKF">文本</strong>（str），带小数点的就是<strong data-page-node-id="GjknESPDh147AmKxObdTsa">小数</strong>（float），纯数字是<strong data-page-node-id="XTLYU0pR3ROqlbTiR1vCeu">整数</strong>（int），<code data-page-node-id="nEoAjHcHdyvR7VMcka3zOJ">True/False</code> 是<strong data-page-node-id="2RxHFEzEFF2AFLTocDpjDJ">真假</strong>（bool）。注意 <code data-page-node-id="KWMXpvQ8fEtuYvGtMT6qsA">True</code> 首字母大写，这是规矩。</div>
+
+    <!-- 输入输出 -->
+    <h2 id="io" data-page-node-id="vdyHhpNAzQCA1sJ1WgEhqc"><span class="no" data-page-node-id="Fc84vZtDrHAgDyeuUneaDE">5</span>输入与输出：让程序跟你对话</h2>
+    <p data-page-node-id="kjQVjYYnX4A6eujV8sMt89">只会自己输出没意思，程序要能「问你问题、拿到答案、再处理」。用 <code data-page-node-id="IquNH6OwspGXKqbYsrBujC">input()</code> 收输入，用 <code data-page-node-id="dAFJTAvw896KCadbp4PvCy">print()</code> 给输出。</p>
+    <div class="code-wrap" data-page-node-id="r831CXjePOHRKz9bbNh5vO">
+      <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="OhiBHPJ5BpAmELjRl5ZTO1">复制</button>
+      <pre data-page-node-id="zbm26uyOCyYPRMD8H0LKSs"><code data-page-node-id="UBmrLs5tyMyHLX7KPk1lQP">name = input("你叫什么名字？")
+print("你好，" + name)</code></pre>
+    </div>
+    <p data-page-node-id="67L337kWH7htNcAgYJ8wlP">运行后，程序先显示「你叫什么名字？」，等你敲完回车，再打印「你好，XXX」。</p>
+    <div class="figure" data-page-node-id="qLdDp3IrLqBH4LTMIsDNmu">
+      <svg viewBox="0 0 680 190" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="YSXFSLmQK1H2QJ5TxHJh5E">
+        <title>输入输出数据流</title>
+        <desc data-page-node-id="aXU3D8nC7GyEeJZHH24RdC">用户输入经过 input 存入变量，再经 print 输出</desc>
+        <defs data-page-node-id="eMcX2ZeZYmZqFCy9ZH8CwW">
+          <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" data-page-node-id="aC1vKNzgoXzacDBrDMVM8L">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="GyeZkYLUiPW93B7xyqfZhj"/>
+          </marker>
+        </defs>
+        <g font-family="-apple-system, PingFang SC, sans-serif" data-page-node-id="FPxBmdTwixgREJBdcQaBS6">
+          <rect x="30" y="55" width="130" height="56" rx="10" fill="#171b24" stroke="#E8B04B" stroke-width="0.5" data-page-node-id="OD3hXqwvRh22UoGtvBVzPg"/>
+          <text x="95" y="75" text-anchor="middle" fill="#E8B04B" font-size="14" font-weight="600" dominant-baseline="central" data-page-node-id="0mityQXXuX8Ec5C4qAGEgf">键盘输入</text>
+          <text x="95" y="93" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="xG4vdEo9U1TaMgECHk5jNr">你敲的内容</text>
+
+          <rect x="275" y="55" width="130" height="56" rx="10" fill="#171b24" stroke="#5B8DEF" stroke-width="0.5" data-page-node-id="DUI56pqH4KtvytegSVJqWb"/>
+          <text x="340" y="75" text-anchor="middle" fill="#5B8DEF" font-size="14" font-weight="600" dominant-baseline="central" data-page-node-id="hTWG4eRk1d8PW2kTCM2Xrd">input()</text>
+          <text x="340" y="93" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="z2JXnNCxwLHEbG8bwYG2h2">收进变量 name</text>
+
+          <rect x="520" y="55" width="130" height="56" rx="10" fill="#171b24" stroke="#47C6A0" stroke-width="0.5" data-page-node-id="7IUOeZ6Vg4VwuHeEIz39jA"/>
+          <text x="585" y="75" text-anchor="middle" fill="#47C6A0" font-size="14" font-weight="600" dominant-baseline="central" data-page-node-id="JJU2Y5AOF3SozGRTsHCIqA">print()</text>
+          <text x="585" y="93" text-anchor="middle" fill="#9aa3b2" font-size="12" dominant-baseline="central" data-page-node-id="sipL3PwPDsVOmHvgZsyzlO">显示到屏幕</text>
+
+          <line x1="160" y1="83" x2="275" y2="83" stroke="#E8B04B" stroke-width="1.5" marker-end="url(#arrow2)" data-page-node-id="VdzTDCwYEt7iLBmPfAevnJ"/>
+          <line x1="405" y1="83" x2="520" y2="83" stroke="#5B8DEF" stroke-width="1.5" marker-end="url(#arrow2)" data-page-node-id="MuER7EW2dOnNcp7r2myxFg"/>
+          <text x="340" y="165" text-anchor="middle" fill="#9aa3b2" font-size="13" data-page-node-id="ceCuLtjNG15RdFxHDvQzuJ">数据流：键盘 → input → 变量 → print → 屏幕</text>
+        </g>
+      </svg>
+      <div class="cap" data-page-node-id="uxXxOLAVzFBH87EQQo9JiZ">输入输出是一条单向流水线</div>
+    </div>
+
+    <h3 data-page-node-id="7ObmDdhD4VuRlRc2PD9ssB">一个必踩的坑：input 拿到的永远是字符串</h3>
+    <p data-page-node-id="tsbOKf7vGLrlyJmUGAtTPs">这是初学者最常见的错误来源。看下面这段「两个数相加」的程序：</p>
+    <div class="code-wrap" data-page-node-id="1uPge4WPNPIkKvYIHYzBNA">
+      <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="l6ofcMRecvB2Y9pAGBzPsn">复制</button>
+      <pre data-page-node-id="Od22rE1YggA9ngTcQT0yHD"><code data-page-node-id="aXlaSbvBWun1yv75I2m3Ey">a = input("第一个数：")
+b = input("第二个数：")
+print(a + b)      # 你以为会算加法？</code></pre>
+    </div>
+    <p data-page-node-id="bJkPrpvWNOcvA1PrvAtax0">输入 <code data-page-node-id="w7UjMxNB70jFpHD4rm3Ja1">3</code> 和 <code data-page-node-id="fHY6I6nYXJ5TIv8BURBUat">5</code>，结果却是 <code data-page-node-id="AKARp6Jba4latko7AuidVG">35</code>，不是 <code data-page-node-id="ooqwOEdsW2k5csMRritrtT">8</code>。为什么？因为 <code data-page-node-id="M5JCu9eY6UNbcyv1vAHgx6">input()</code> 拿到的 <code data-page-node-id="5HkcIEaH7y16DWUKYnXYf0">3</code> 是<strong data-page-node-id="c7QagSAR96WC8s4Sr25u5a">字符串</strong> <code data-page-node-id="MrgZkT3oSd6Hbf7XGDFmEj">"3"</code>，字符串相加是「拼接」，不是「算术」。</p>
+    <div class="warn" data-page-node-id="oXF3zVgTgB5HKJLumHEMpv"><b data-page-node-id="KheNouEznJSNDFZvTeSCKV">记住一句话：</b><code data-page-node-id="K6zXvQ0BSYU7DgFcYJMMFK">input()</code> 返回的永远是 str（字符串）。要做数学运算，必须先把它「翻译」成数字。</div>
+    <p data-page-node-id="kJTvnkNVplG69fKOTmvS7I">翻译靠三个函数，叫<strong data-page-node-id="Ou1HyPu8qityBEqofg3Vvr">类型转换</strong>：</p>
+    <table data-page-node-id="98CyKkMti12ErrtFZEdiUa">
+      <tr data-page-node-id="a04kKY75w3uVauD0fIzBcY"><th data-page-node-id="kJ8eKZzETZjufKBbBzPtJr">函数</th><th data-page-node-id="2aidaZFP3oftCOcWAaHQFA">作用</th><th data-page-node-id="Eafeog8A5sXsxowNg5hxGS">例子</th></tr>
+      <tr data-page-node-id="q7TfBzgOvhjDVGAmYs7DAy"><td data-page-node-id="gIYo7M8Kpwb9MGiQaVkQIu"><code data-page-node-id="1piDbrmImhIdr6leuGzuNC">int()</code></td><td data-page-node-id="AP7pk4X44pSPtbP9DsMtYZ">转成整数</td><td data-page-node-id="lGSctn6Vn8EZav5YDD3hm8"><code data-page-node-id="JAk9NtlJRRGVxmQRAyZqee">int("3")</code> → <code data-page-node-id="1y5VnDLMyJfEEHSC0bsGkb">3</code></td></tr>
+      <tr data-page-node-id="j8XamKZ5mdzEQomjMk02Jh"><td data-page-node-id="irPcyj1IZsz0dguEF467Vv"><code data-page-node-id="iskxxNu3DPJBDfDFuBVXkX">float()</code></td><td data-page-node-id="AJQrDqlgKOaMXP7b05Is0C">转成小数</td><td data-page-node-id="D1GnHsAcOHMfe3fjH9vQp7"><code data-page-node-id="lzmfQdKkzXR7yxKWsgtLm5">float("3.5")</code> → <code data-page-node-id="RtfVo56Kpv4tOromdPbXMm">3.5</code></td></tr>
+      <tr data-page-node-id="h9z03JGLK6trITVtr9k82n"><td data-page-node-id="07Ie5BM5srpsSolqrPiG82"><code data-page-node-id="faq4booTA49OxFSBBxRb9h">str()</code></td><td data-page-node-id="37reXGMiZSA4kRQvVHkbNc">转成字符串</td><td data-page-node-id="IfGvZoT1bUyMy56jOx4uP5"><code data-page-node-id="Q1VfutgxXA6o0bv3T1O8Sl">str(8)</code> → <code data-page-node-id="By4ZJ6IqfXESrsnzFQ2lHL">"8"</code></td></tr>
+    </table>
+    <p data-page-node-id="zkWQLxVu6HPVGE1aHWbVse">修正后的加法程序：</p>
+    <div class="code-wrap" data-page-node-id="hPqRFicyTXHNX2HIRlpJqm">
+      <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="04gBXyhgjDL7xnCC3tloT0">复制</button>
+      <pre data-page-node-id="aMbjU4WavLQ764aWpShavZ"><code data-page-node-id="bLZEzHzQBIY7htOxVxWM1v">a = int(input("第一个数："))
+b = int(input("第二个数："))
+print("和是", a + b)     # 这次是真正的 8</code></pre>
+    </div>
+    <p data-page-node-id="GS7flwiHqXbMbc2qSve5DM">注意 <code data-page-node-id="Vhd7BKMmh1yB9M888rI2Et">print("和是", a + b)</code> 里用了<strong data-page-node-id="at9lqfEr2LEWGTPahgjZsa">逗号</strong>，print 可以把多个东西一起打印，中间自动加空格。</p>
+
+    <!-- 运算符 -->
+    <h2 id="op" data-page-node-id="Zei5YnNyfYmH3rUr7F6hEC"><span class="no" data-page-node-id="7HUDNzAtGFsgx6o203LW8m">6</span>运算符：加减乘除那些事</h2>
+    <h3 data-page-node-id="pzkajstEBja4QRkAw8E86g">算术运算符</h3>
+    <table data-page-node-id="VGoXKxn2mWKfEPRqWYponb">
+      <tr data-page-node-id="gPC2T1OqmkmvtIsMbP2gol"><th data-page-node-id="yfpV3aHrWKFLZFARkUd252">符号</th><th data-page-node-id="ehxkL2YweHGkd3jU2xJruE">含义</th><th data-page-node-id="FDLWspFufPmOSzuHjg9FUY">例子</th><th data-page-node-id="z2Lco6AYoM5FUbIZYn8Thz">结果</th></tr>
+      <tr data-page-node-id="JzZpkCYCXDmFNDNGI6n5wV"><td data-page-node-id="BQ7POTWM02ueQjkQpixoR5"><code data-page-node-id="gu9UUTeI1l2YYx3TGI2B1y">+</code></td><td data-page-node-id="Y6BXFKrF5GNaUBhySTIZlF">加</td><td data-page-node-id="irYwJJor11mpMk8mFwy5GH"><code data-page-node-id="wjf20MhKhwu8tyQ3mk2kfo">7 + 2</code></td><td data-page-node-id="iuJFGnxIIYjvI0viahJXKk"><code data-page-node-id="9JNVDSHwRwOrGl15eQNrGp">9</code></td></tr>
+      <tr data-page-node-id="FxWEutAJ57TpMwT2EChtbG"><td data-page-node-id="vtAvqqk4jA80GIEnfUyFKu"><code data-page-node-id="yKFxssdDBaTvFPnqsjMhzc">-</code></td><td data-page-node-id="xR9qbldYYSM3dMtqupszBL">减</td><td data-page-node-id="hv2wKVLRF4YB7NvN0zXnan"><code data-page-node-id="sghBTbaykADXsnNlt2e7mI">7 - 2</code></td><td data-page-node-id="x6b1GvFrd8jkzxJcSEGf0r"><code data-page-node-id="VQ1E8zCO4wsbcj2IND5Dok">5</code></td></tr>
+      <tr data-page-node-id="OO8p0jBith7DlFCzCFeRRE"><td data-page-node-id="3yVEINzuMgrd1cLoeZVSJc"><code data-page-node-id="CePRnXERqc1N5sm7TAHUeO">*</code></td><td data-page-node-id="DqqkAMo9Cu34IkCpD4Oc7n">乘</td><td data-page-node-id="IsG23d4uYrCre6PlTwv4zq"><code data-page-node-id="rRpQ6ONsIapqJyyku2qZbH">7 * 2</code></td><td data-page-node-id="SziLM58M4vVe3DjkEsSJSM"><code data-page-node-id="odEyqy6QAY0rdT5mzhOayo">14</code></td></tr>
+      <tr data-page-node-id="A4Gv5PwcFBq8J9Ah9p4d2d"><td data-page-node-id="l9q8PbHvo8qAhKiUMggMQC"><code data-page-node-id="KcgYPISnh4tbYWFNUUcJMt">/</code></td><td data-page-node-id="tRs3mzc1VwN7Oy9Ftc3LPK">除（结果是小数）</td><td data-page-node-id="zT6gMF40syxJzggfDFsnIs"><code data-page-node-id="Yr8u5LYkQVMyi0pMZwxXse">7 / 2</code></td><td data-page-node-id="GUfb26VE5BqzmG86TuGk22"><code data-page-node-id="43kHACFHnTZhurv9lLqNV1">3.5</code></td></tr>
+      <tr data-page-node-id="9Gt7hTJtmnyiKpJ2SA0dvg"><td data-page-node-id="y2GLJBNTwGE0fI6Z2CVxyl"><code data-page-node-id="hu430sgFfGDjDv9aEph4kG">//</code></td><td data-page-node-id="m7JT6l2TB15lQUqNnpf9QA">整除（丢掉余数）</td><td data-page-node-id="I4lDD3nygBXZyBasc9nQC1"><code data-page-node-id="uhnQMprsOpnCRs65JD7Rzk">7 // 2</code></td><td data-page-node-id="TTPR1by10wSMVHL0DAcutm"><code data-page-node-id="VJUDfoOLq4dXTWAfIShCdP">3</code></td></tr>
+      <tr data-page-node-id="bSYVQiBMBo9pUgcdgGRJ2J"><td data-page-node-id="ys0sZvDhAV3H1B66opvoy4"><code data-page-node-id="fs2jmha4ZlDWlhpUxGIkn8">%</code></td><td data-page-node-id="750yCQ38dXn7MnEnsE8rrt">取余（只要余数）</td><td data-page-node-id="o8mp6E7LQY9cTMkPk4HENB"><code data-page-node-id="62loIOlQsyqHnGPzhB7n4r">7 % 2</code></td><td data-page-node-id="ucMzwRPFxiHkXO6E9MaNq4"><code data-page-node-id="Q0q6HG4clhbRaiuUhdy2No">1</code></td></tr>
+      <tr data-page-node-id="MtgIR66Cosb1uGloGEza4v"><td data-page-node-id="fjSTm8LRV8uYW95UaXkGRN"><code data-page-node-id="FJmyVAT9FVjiHpvm37vUQ4">**</code></td><td data-page-node-id="YBoMt67TrcE73ErrxBZI0U">幂（次方）</td><td data-page-node-id="eT22yZpPYxeSogDaTwVoX9"><code data-page-node-id="2ttohyOIT3DONLA0al7qxJ">2 ** 3</code></td><td data-page-node-id="A4unCxAt7UJNDZ7zTGbTQe"><code data-page-node-id="VAdOXWrzLAXp62a7NLAVVZ">8</code></td></tr>
+    </table>
+    <p data-page-node-id="dw07glucCpJHMDTOW1v2Mw"><code data-page-node-id="tRB0GVD8hzJezAznaOX6CI">//</code> 和 <code data-page-node-id="wGxbadKm37nZNN0XsYjgxs">%</code> 最容易被搞混，用一张图记住它们的分工：</p>
+    <div class="figure" data-page-node-id="HghOtIKVOBstDtwKrntiPW">
+      <svg viewBox="0 0 680 150" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="C4hDaInulRLYqTZzK9DrZa">
+        <title>整除与取余</title>
+        <desc data-page-node-id="xQGYv6N4rIcOzqrli7Gnok">7 除以 2 得到商 3 余 1，整除取商，取余取余数</desc>
+        <g font-family="-apple-system, PingFang SC, sans-serif" data-page-node-id="X7rGrxM6Jsbnc1WvY6yl4c">
+          <text x="40" y="70" fill="#e7eaf0" font-size="24" font-weight="600" dominant-baseline="central" data-page-node-id="hksLTaJhwDFLCi9Dw47yuY">7 ÷ 2</text>
+          <text x="160" y="70" fill="#9aa3b2" font-size="20" dominant-baseline="central" data-page-node-id="MnSkFjd4Rq811pzAiGYSXO">=  商 3 ... 余 1</text>
+          <line x1="40" y1="105" x2="640" y2="105" stroke="#2a3140" stroke-width="0.5" data-page-node-id="RZlZThEbA45rDqEMjKbAHw"/>
+          <text x="40" y="135" fill="#5B8DEF" font-size="15" font-weight="600" dominant-baseline="central" data-page-node-id="r4bs0TfviiB41HksU9A71A">7 // 2  →  3</text>
+          <text x="300" y="135" fill="#9aa3b2" font-size="13" dominant-baseline="central" data-page-node-id="uJzssF2NA1Hpb5ZZG54PMZ">（整除：只要商，扔掉余数）</text>
+          <text x="40" y="125" fill="#47C6A0" font-size="15" font-weight="600" dominant-baseline="central" data-page-node-id="u3uG5UKjvQhdtoAvd65NgH">7 % 2  →  1</text>
+          <text x="300" y="125" fill="#9aa3b2" font-size="13" dominant-baseline="central" data-page-node-id="YF5UNT0uXd1OJAPhQnY1nJ">（取余：只要余数，扔掉商）</text>
+        </g>
+      </svg>
+      <div class="cap" data-page-node-id="S2ZHlrOEwk33G8uJ4FcGow">// 和 % 的分工一目了然</div>
+    </div>
+    <h3 data-page-node-id="mFzTiWGP56PyEKfDwcmnZJ">比较运算符（结果一定是 True 或 False）</h3>
+    <table data-page-node-id="13FaX0d0fBFIwOoAdqB6E5">
+      <tr data-page-node-id="4COjBHm0piDHlDGTzOvFFl"><th data-page-node-id="NbxNi7VZ2EOsLwFTP2IJF8">符号</th><th data-page-node-id="6nVrAuZioQjs4Cjhg4Itvo">含义</th><th data-page-node-id="VMIfzNsEphCxV9p8SIP6Ih">例子</th><th data-page-node-id="5Sct9mX64hvBRCnyt3TSqc">结果</th></tr>
+      <tr data-page-node-id="TKzrwrq7vd6NRwmgd3tGLj"><td data-page-node-id="A5VXQxrjMGF6K3G5dbiUVG"><code data-page-node-id="KrgRuIsm7wlHoWZxvhpEju">==</code></td><td data-page-node-id="sg6VmaEwRScfb1K3cQpSyH">等于</td><td data-page-node-id="eM3fqELI3WcOmxDRQd7sTX"><code data-page-node-id="VT25Clms8Cu3hQuqP5LREb">3 == 3</code></td><td data-page-node-id="d32mOfuezIGw6irOmEuJU1"><code data-page-node-id="xU7UzgBEBHDwDCGM9DY3Gm">True</code></td></tr>
+      <tr data-page-node-id="KroV5HQpHx1yph29Fl9Mdi"><td data-page-node-id="UFK97hr7m0EGevDeHIW9VQ"><code data-page-node-id="7P3DC2NhELwJINeKXXMZoN">!=</code></td><td data-page-node-id="dDbUeBSpQ6dyFdzjdaG2e7">不等于</td><td data-page-node-id="WLQdHBujJsFNpRUSGl7Ojx"><code data-page-node-id="MPwlqt3wS20q9QtT6x3gnH">3 != 3</code></td><td data-page-node-id="7P7r92HidnpQ7daH3HTBwB"><code data-page-node-id="UW6Vt6zkiJIuSUjIyhGcJC">False</code></td></tr>
+      <tr data-page-node-id="c9PasdOJnkrxhbtiyKh1TU"><td data-page-node-id="3rvzw0FOjtugvriNuegJ5p"><code data-page-node-id="BBOOSbT51m8au50DqreJq0">&gt;</code></td><td data-page-node-id="JWjaG4UroAuWINUsxu9Spf">大于</td><td data-page-node-id="ZIujekXQBNIjV40Yea7QZT"><code data-page-node-id="hZFKkJTmGETbjgSHVVEwfz">5 &gt; 3</code></td><td data-page-node-id="FWQ0s0Hf2cWarkrCAOvW8d"><code data-page-node-id="n836ovPEx6nvd3SEikCQL8">True</code></td></tr>
+      <tr data-page-node-id="Akzf637VGbXRi8hQtjg7tO"><td data-page-node-id="pfeFvx6Gpq9UJB0W7CVlC1"><code data-page-node-id="uggoGO8rdaC1ABqRwE0JQe">&lt;</code></td><td data-page-node-id="jgbhdE9Wk3MZ1eTWIFxDER">小于</td><td data-page-node-id="YmWrZ4HBBVjsV2MgRwnupS"><code data-page-node-id="Sr0OuQVUgVo8b2odaG00Jp">5 &lt; 3</code></td><td data-page-node-id="pP2rn5f7qgRSUr4j60XrFy"><code data-page-node-id="fXcF6u1P21d2XzqrUx6ROI">False</code></td></tr>
+      <tr data-page-node-id="0DJvgrailRQcYkASsJ13sV"><td data-page-node-id="4sA4GuFNsYQDUtE67AdzXQ"><code data-page-node-id="xAfBCWUcSvuSpteCnBf1DI">&gt;=</code></td><td data-page-node-id="1SJJltrSB2vtFfy4Rf6PDd">大于等于</td><td data-page-node-id="ngOwZOBejKpiwLCNJHHn37"><code data-page-node-id="kQPCuLGLrNdEZtAHzCRaBl">5 &gt;= 5</code></td><td data-page-node-id="Hhxek0Uxj5vBDpotfHcynQ"><code data-page-node-id="ivH5HAHGhv1WgBTLNJ1mJO">True</code></td></tr>
+      <tr data-page-node-id="Q7UWN3e1PeVIRK35rrlxJa"><td data-page-node-id="Jn5NB5KeiJK4rmgDW2v0hY"><code data-page-node-id="UJeMKqqwhHmM6Uo2paE7HG">&lt;=</code></td><td data-page-node-id="H1TxHf8ifA6dvbThfj9dyS">小于等于</td><td data-page-node-id="Tz4ps2nHpP9aerZgMOyw8w"><code data-page-node-id="aajdXoFabfW4a5sw6TfPSi">5 &lt;= 3</code></td><td data-page-node-id="AdNyMBbf5P0DCqQAoPGuGA"><code data-page-node-id="zokKtPLwrTG7XKi3quYFPU">False</code></td></tr>
+    </table>
+    <div class="key" data-page-node-id="CAKXx0NV3uossp9bAT4jfC"><b data-page-node-id="DRCcqZQ8qdD5WhDmfOTYf2">再次强调：</b><code data-page-node-id="Y2P75ShuFnVXeIYDdXtQAE">==</code> 是「判断是不是相等」，<code data-page-node-id="k03VIUhgWvWCptU3KNG22r">=</code> 是「赋值」。写成 <code data-page-node-id="W48Uo5JAzBcKiE2XfO3dtB">if x = 3</code> 会报错，正确的是 <code data-page-node-id="2T8ygdZ98hkwgAFO7cgvc0">if x == 3</code>。</div>
+
+    <!-- 练习 -->
+    <h2 id="quiz" data-page-node-id="7HlmpY401HUVE9DWyrWgQA"><span class="no" data-page-node-id="jLfwzw0RcrDiZjo6cSkIgG">7</span>课堂练习（做完才算真会）</h2>
+    <p data-page-node-id="USIJLkB7YG1ObED4rpCKO6">下面是本课配套的 6 道题。先自己选 / 自己写，再点开看答案和解析。别急着翻答案，卡住的地方就是你的薄弱点。</p>
+
+    <div class="quiz" data-page-node-id="EtqTYwAh1LCvmaYUA81QjS">
+      <div class="q" data-page-node-id="V73oEiOeZk8YcTcBEXn4oV"><span class="tag" data-page-node-id="nF8HFWTe4DXb7F2yyOr8Y7">选择</span>1. 执行 <code data-page-node-id="QxYcII94FSWGyFWWQhS5u6">print("5 + 3")</code>，屏幕上显示什么？</div>
+      <div class="opts" data-quiz data-page-node-id="pBFYxUyhWUQ6XY627eUn1T">
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="W76UEgJPy6HbPRqhFpv7bH">8</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)" data-page-node-id="MT64PFbIHeKXwnRxre9d9e">5 + 3</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="7bHoQuAgVcnYoxY7DHv94j">报错</button>
+      </div>
+      <div class="exp hidden" data-page-node-id="4ykHXyNiliktl1YEiHf7fb"><b data-page-node-id="2b4hZtoFX6ZYtg62akXhjl">解析：</b>"5 + 3" 带了引号，是<strong data-page-node-id="kMbZi920PDcSWCDXoBnKw7">字符串</strong>，print 会原样打印，不会去计算。要想算出来，得去掉引号写 <code data-page-node-id="ezCzFQyUguBjqTuaD3MVVY">print(5 + 3)</code>。</div>
+    </div>
+
+    <div class="quiz" data-page-node-id="jh56ozRAZfB9QTzeVkNmMA">
+      <div class="q" data-page-node-id="j138lBmpuT0vovfGlnm6I0"><span class="tag" data-page-node-id="Hd5fwpGiLw3REPdoWRG0BL">选择</span>2. 下面哪个是合法的变量名？</div>
+      <div class="opts" data-quiz data-page-node-id="1xt8paCE9h4U2F1E3w5ue8">
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="WVgFqccE2xrbsD7HDaQTW1">2name</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)" data-page-node-id="qxusJwuCfvR6GC66sy2laR">my_name</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="8Ndw19LUjngXvTFOACJr5C">my-name</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="GR7iefraJF1NE1FH9NFErA">class</button>
+      </div>
+      <div class="exp hidden" data-page-node-id="vF0fvXBU5YjXIqEQuHtYFP"><b data-page-node-id="n9ikg1oxta0KwXG9crpwDj">解析：</b><code data-page-node-id="7chlg8ziormlnV9mi30V1B">2name</code> 数字开头不行；<code data-page-node-id="qsoRDgjzOrzdGDDjmXtA6B">my-name</code> 有连字符不行；<code data-page-node-id="sqiRW9G8chBue8gmiwkx1w">class</code> 是关键字不能用。只有 <code data-page-node-id="4VTQae5H2gayUuR4XiGMtv">my_name</code>（字母 + 下划线）合法。</div>
+    </div>
+
+    <div class="quiz" data-page-node-id="ndqO6QO0YEwSUnlzYaEjCJ">
+      <div class="q" data-page-node-id="VHuz9CWhDLHgNRIFnDyOv0"><span class="tag" data-page-node-id="raOd9RMdTFOJZEVddfWFGo">选择</span>3. <code data-page-node-id="3dl09viNHbcUNocHg35oyD">print(type(3.14))</code> 输出什么？</div>
+      <div class="opts" data-quiz data-page-node-id="dNuA8J2g81C0AaCW3coYXg">
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="Ydcoux9BQRc487kVftca45">int</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)" data-page-node-id="lXYx22K5LC5uScCAASyuue">float</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="bZVNk0CnaiHzQBGnyqjOhh">str</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="iJLXuBRxQbSE8wg3Jj8zbf">3.14</button>
+      </div>
+      <div class="exp hidden" data-page-node-id="bM7IEbUtU9GcxqzJDzVvzE"><b data-page-node-id="6HOzqqAUC4Oa61OhAxvMgk">解析：</b>3.14 带小数点，是<strong data-page-node-id="ySn5zgHTWcGhX0Z7r5Usqy">浮点数</strong> float。type() 返回的是类型名，不是数值本身。</div>
+    </div>
+
+    <div class="quiz" data-page-node-id="MYYx85WCkI7Eagl8VIzBDF">
+      <div class="q" data-page-node-id="6eee5oTZgvAOTCbOtalsyU"><span class="tag" data-page-node-id="pmvjV7uVoDnHjZyGbL9GIE">选择</span>4. <code data-page-node-id="7ENA5lURouxgsmymHmspxD">input()</code> 函数读到的内容，默认是什么类型？</div>
+      <div class="opts" data-quiz data-page-node-id="p17zNREg9ofHUU528PhJmj">
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="7b8bZlC9wwSJH3NkC4SQAq">int</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="XhVKeVg2h8HtnMsJRccaDX">float</button>
+        <button class="opt" data-ok="true" onclick="checkOpt(this)" data-page-node-id="QCZcqq6AQvEnuinurZXoIN">str</button>
+        <button class="opt" data-ok="false" onclick="checkOpt(this)" data-page-node-id="sRjUTFdOYaNek6fTiOGOZz">bool</button>
+      </div>
+      <div class="exp hidden" data-page-node-id="TnnPe3kdjA6A18vHG8SSaQ"><b data-page-node-id="pQ09vpJ23j7XqM5bC1gFnZ">解析：</b>不管你在键盘上敲的是数字还是字母，<code data-page-node-id="jfPFMuLPbkG8y3VmpDE9ti">input()</code> 拿到的<strong data-page-node-id="mf6cPVZ0FoHMK5EeHaIX6Z">永远是字符串 str</strong>。要做运算就得先 <code data-page-node-id="cbMBn07LGCruFyMXF9XcxC">int()</code> 或 <code data-page-node-id="TN9bQEly1AxNDqjKBouVB3">float()</code> 转换。</div>
+    </div>
+
+    <div class="quiz" data-page-node-id="bFTDiH2yHtqoOYxqi2TdS2">
+      <div class="q" data-page-node-id="U2mzZXhvbMMzhmjpqcX796"><span class="tag" data-page-node-id="CBv1fNg3oCZWUi4V75I1Xb">手写</span>5. 写一个程序：把名字存进变量 <code data-page-node-id="qujDUlrlz9LOFiULjEI03r">name</code>，然后打印「你好，XXX」（XXX 是名字）。</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)" data-page-node-id="tbLerv1NbyoDUD23ZB7fwT">显示答案</button>
+      <div class="answer hidden" data-page-node-id="ET17PgkuulY7oL3tqESR3s">
+        <div class="code-wrap" data-page-node-id="5imuwfZBeItYTrMMTVg1Ly">
+          <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="Zxr47LJCYvLVzHzefHm4DL">复制</button>
+          <pre data-page-node-id="Krv6QD8O6QPwDw8K7LKF45"><code data-page-node-id="8gHtWkATMjaMYN0ygXw2jS">name = "小明"
+print("你好，" + name)</code></pre>
+        </div>
+        <div class="exp" data-page-node-id="xuJTNZF5YnT5B7kGt0AD7G"><b data-page-node-id="EAyC2WGlcBJmvCLFsON35C">要点：</b>变量赋值用 <code data-page-node-id="1nhRALpmK8qfczRE3VdvsZ">=</code>；字符串之间用 <code data-page-node-id="Kkf7DfJmPZsFtW0hgBIEG6">+</code> 拼接。你也可以用逗号 <code data-page-node-id="A5UTGHD34gpmvomPprT3yw">print("你好，", name)</code>，两种都对。</div>
+      </div>
+    </div>
+
+    <div class="quiz" data-page-node-id="bB7XwBHkQWfy2rNsvgJgwK">
+      <div class="q" data-page-node-id="1QllORmpgnicPveAW0ceD2"><span class="tag" data-page-node-id="RHDAK5CfEDwD9Wo45oflfg">手写</span>6. 写一个程序：让用户输入两个数，输出它们的和。（提示：注意类型转换）</div>
+      <button class="reveal-btn" onclick="toggleAnswer(this)" data-page-node-id="hDp3i3ms80wWDc5zWA8xxG">显示答案</button>
+      <div class="answer hidden" data-page-node-id="dhPzKvLFrqPOg1cFrOboGn">
+        <div class="code-wrap" data-page-node-id="067vjFe6oNE2mZD6gWLvWD">
+          <button class="copy-btn" onclick="copyCode(this)" data-page-node-id="y9iymIsAgVwN5HE3vvyTr5">复制</button>
+          <pre data-page-node-id="Z3xzxbJdDzFzrWXu5PAUUl"><code data-page-node-id="DQYSdOU1e3L2qGyGGQ9no3">a = int(input("第一个数："))
+b = int(input("第二个数："))
+print("和是", a + b)</code></pre>
+        </div>
+        <div class="exp" data-page-node-id="tl8PZzgIKPwVloTJDaGAS0"><b data-page-node-id="94WGEELiTIwZiyx1oQ95qL">要点：</b>这是本课最经典的坑。如果不加 <code data-page-node-id="JGuwSUGsJFEDE3MkSfIbFS">int()</code>，<code data-page-node-id="bMpEhX9qLGRbEsL21gCEKX">a + b</code> 会变成字符串拼接，输入 3 和 5 会得到 35 而不是 8。</div>
+      </div>
+    </div>
+
+    <footer data-page-node-id="WIAcYanV4qE50oHXIQP2a4">
+      第一课 · 完。下一课预告：流程控制（if 判断 + while/for 循环），学完你就能让程序自己做决定了。<br data-page-node-id="xu3ub6AI5EIGVGcI59TwAO">
+      有卡住的地方随时喊我，我接着出题给你练。
+    </footer>
+  </main>
+</div>
+
+<script>
+  function toggleTheme() {
+    var h = document.documentElement;
+    var isDark = h.getAttribute('data-theme') === 'dark';
+    h.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isDark ? '切换深色' : '切换浅色';
+  }
+  function copyCode(btn) {
+    var code = btn.parentElement.querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(function() {
+      btn.textContent = '已复制';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1200);
+    });
+  }
+  function checkOpt(btn) {
+    var wrap = btn.parentElement;
+    var opts = wrap.querySelectorAll('.opt');
+    opts.forEach(function(o){ o.disabled = true; });
+    if (btn.getAttribute('data-ok') === 'true') {
+      btn.classList.add('right');
+    } else {
+      btn.classList.add('wrong');
+      opts.forEach(function(o){ if (o.getAttribute('data-ok') === 'true') o.classList.add('right'); });
+    }
+    wrap.parentElement.querySelector('.exp').classList.remove('hidden');
+  }
+  function toggleAnswer(btn) {
+    var ans = btn.parentElement.querySelector('.answer');
+    ans.classList.toggle('hidden');
+    btn.textContent = ans.classList.contains('hidden') ? '显示答案' : '收起答案';
+  }
+  var tocLinks = document.querySelectorAll('.toc a');
+  var sections = Array.from(tocLinks).map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  window.addEventListener('scroll', function() {
+    var pos = window.scrollY + 100;
+    var cur = sections[0];
+    sections.forEach(function(s){ if (s.offsetTop <= pos) cur = s; });
+    tocLinks.forEach(function(a){ a.classList.remove('active'); });
+    var link = document.querySelector('.toc a[href="#' + cur.id + '"]');
+    if (link) link.classList.add('active');
+  });
+</script>
+</body>
+</html>

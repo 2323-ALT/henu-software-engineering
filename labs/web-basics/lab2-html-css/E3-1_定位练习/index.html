@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E3-1 定位练习</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 50px;
+            display: flex;
+            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 860px;
+            height: 600px;
+            background: linear-gradient(to bottom right, #228B22, #FFFF66);
+            position: relative;
+        }
+        .card {
+            width: 400px;
+            height: 400px;
+            background: #888;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding-top: 60px;
+            box-sizing: border-box;
+        }
+        .text {
+            color: #fff;
+            font-size: 18px;
+            line-height: 1.1;
+            text-shadow: 13px 8px 3px #131313;
+        }
+        .leaf-img {
+            width: 100px;
+            height: auto;
+            border: 1px solid #fff;
+            margin-top: 25px;
+        }
+        .content-img {
+            margin: 0 0 0 151px;
+            width: 200px;
+            text-align: left;
+        }
+        .content-text {
+            margin: 0 0 0 120px;
+            width: 200px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="content-text">
+                <span class="text">
+                    往事留下美好回忆<br>
+                    随着扉页的开启<br>
+                    回忆与陌生同时浸进你<br>
+                    当世界所有的寂寞袭向你<br>
+                    惟有那曾经的岁月不会<br>
+                    沉浸在曾经的岁月<br>
+                    波澜的心会告诉你<br>
+                    往事留下的美好<br>
+                </span>
+            </div>
+            <div class="content-img">
+                <img src="./leaf.png" class="leaf-img">
+            </div>
+        </div>
+    </div>
+</body>
+</html>
